@@ -1,0 +1,369 @@
+
+{% extends 'layout/base.html' %}
+
+{% block content %}
+<div class="content">
+    <div class="container-fluid">
+        <div class="mb-5">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <a href="/" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+            <h1 class="fw-bold text-gray-900">Grade Settings</h1>
+            <p class="text-muted mt-1">Configure your grading preferences and custom grade types</p>
+        </div>
+
+        <!-- Grade Types Section -->
+        <div class="row mb-5">
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary d-flex justify-content-between align-items-center py-3">
+                        <h5 class="card-title text-white mb-0">
+                            <i class="bi {% if is_editing_grade_type %}bi-pencil{% else %}bi-plus-circle{% endif %} me-2"></i>
+                            {% if is_editing_grade_type %}Edit Grade Type{% else %}Add Grade Type{% endif %}
+                        </h5>
+                        {% if is_editing_grade_type %}
+                        <a href="{% url 'records:grade-setting' %}" class="btn btn-sm btn-light">
+                            <i class="bi bi-plus me-1"></i>New
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title mb-1">Grade Types</h5>
+                        <p class="card-subtitle text-muted mb-3">Add your own grade categories beyond the default options</p>
+                        <form method="post" action="{% url 'records:grade-setting' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="grade_type">
+                            {% if is_editing_grade_type %}
+                            <input type="hidden" name="edit_id" value="{{ edit_grade_type.id }}">
+                            {% endif %}
+
+                            <!-- Display Non-Field Errors -->
+                            {% if grade_type_form.non_field_errors %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-circle me-2"></i>
+                                {{ grade_type_form.non_field_errors }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            {% endif %}
+
+                            {% for field in grade_type_form %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="{{ field.id_for_label }}" class="form-label fw-bold">
+                                        {{ field.label }}
+                                    </label>
+                                    {% if field.help_text %}
+                                    <span class="badge bg-info text-dark badge-pill" data-bs-toggle="tooltip" data-bs-title="{{ field.help_text }}">
+                                        <i class="bi bi-info-circle"></i>
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                {{ field }}
+                                {% if field.errors %}
+                                <div class="invalid-feedback d-block">
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                    {{ field.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary w-100 py-2">
+                                    <i class="bi {% if is_editing_grade_type %}bi-save{% else %}bi-check-circle{% endif %} me-2"></i>
+                                    {% if is_editing_grade_type %}Update{% else %}Save{% endif %}
+                                </button>
+                                {% if is_editing_grade_type %}
+                                <a href="{% url 'records:grade-setting' %}" class="btn btn-outline-secondary w-100 mt-2 py-2">
+                                    <i class="bi bi-x me-2"></i>Cancel
+                                </a>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grade Type List -->
+            <div class="col-md-8 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-primary d-flex justify-content-between align-items-center py-3">
+                        <h6 class="m-0 fw-bold text-white">
+                            <i class="bi bi-list-ul me-2"></i>Grade Type List
+                        </h6>
+                        <span class="badge bg-info text-dark">{{ grade_types.count }} item{{ grade_types.count|pluralize }}</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th style="width: 120px" class="text-center">Actions</th>
+                                    <th>Grade Type</th>
+                                    <th>Weight (%)</th>
+
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for grade_type in grade_types %}
+                                <tr {% if is_editing_grade_type and edit_grade_type.id == grade_type.id %}class="table-info"{% endif %}>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'records:grade-setting' %}?edit_grade_type={{ grade_type.id }}"
+                                               class="btn btn-outline-primary btn-sm"
+                                               title="Edit"
+                                               data-bs-toggle="tooltip"
+                                               data-bs-title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button class="btn btn-outline-danger btn-sm"
+                                                    title="Delete"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteGradeTypeModal-{{ grade_type.id }}">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+
+                                        <!-- Delete Confirmation Modal -->
+                                        <div class="modal fade" id="deleteGradeTypeModal-{{ grade_type.id }}"
+                                             tabindex="-1" aria-labelledby="deleteGradeTypeModalLabel-{{ grade_type.id }}"
+                                             aria-hidden="true">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header bg-danger text-white">
+                                                        <h5 class="modal-title" id="deleteGradeTypeModalLabel-{{ grade_type.id }}">
+                                                            <i class="bi bi-exclamation-circle me-2"></i>Confirm Deletion
+                                                        </h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <p>Are you sure you want to permanently delete <strong>{{ grade_type.name }}</strong>?</p>
+                                                        <p class="text-muted small">This action cannot be undone.</p>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                            <i class="bi bi-x me-1"></i>Cancel
+                                                        </button>
+                                                        <form method="post" action="{% url 'records:grade-setting' %}">
+                                                            {% csrf_token %}
+                                                            <input type="hidden" name="delete_id" value="{{ grade_type.id }}">
+                                                            <input type="hidden" name="form_type" value="grade_type">
+                                                            <button type="submit" class="btn btn-danger">
+                                                                <i class="bi bi-trash me-1"></i>Delete
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="fw-bold">{{ grade_type.name }}</td>
+                                    <td>{{ grade_type.weight }}</td>
+
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4">
+                                        <div class="d-flex flex-column align-items-center text-muted">
+                                            <i class="bi bi-inbox fs-1 mb-3"></i>
+                                            <h5>No grade types found</h5>
+                                            <p class="mb-0">Get started by adding your first grade type</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade Scale Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card-header mb-4">
+                    <h5 class="card-title mb-1">Grade Scale</h5>
+                    <p class="card-subtitle text-muted">Configure the percentage ranges for letter grades</p>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary d-flex justify-content-between align-items-center py-3">
+                        <h5 class="card-title text-white mb-0">
+                            <i class="bi {% if is_editing_grade_scale %}bi-pencil{% else %}bi-plus-circle{% endif %} me-2"></i>
+                            {% if is_editing_grade_scale %}Edit Grade Scale{% else %}Add Grade Scale{% endif %}
+                        </h5>
+                        {% if is_editing_grade_scale %}
+                        <a href="{% url 'records:grade-setting' %}" class="btn btn-sm btn-light">
+                            <i class="bi bi-plus me-1"></i>New
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <form method="post" action="{% url 'records:grade-setting' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="grade_scale">
+                            {% if is_editing_grade_scale %}
+                            <input type="hidden" name="edit_id" value="{{ edit_grade_scale.id }}">
+                            {% endif %}
+
+                            <!-- Display Non-Field Errors -->
+                            {% if grade_scale_form.non_field_errors %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-circle me-2"></i>
+                                {{ grade_scale_form.non_field_errors }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            {% endif %}
+
+                            {% for field in grade_scale_form %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="{{ field.id_for_label }}" class="form-label fw-bold">
+                                        {{ field.label }}
+                                    </label>
+                                    {% if field.help_text %}
+                                    <span class="badge bg-info text-dark badge-pill" data-bs-toggle="tooltip" data-bs-title="{{ field.help_text }}">
+                                        <i class="bi bi-info-circle"></i>
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                {{ field }}
+                                {% if field.errors %}
+                                <div class="invalid-feedback d-block">
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                    {{ field.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary w-100 py-2">
+                                    <i class="bi {% if is_editing_grade_scale %}bi-save{% else %}bi-check-circle{% endif %} me-2"></i>
+                                    {% if is_editing_grade_scale %}Update{% else %}Save{% endif %}
+                                </button>
+                                {% if is_editing_grade_scale %}
+                                <a href="{% url 'records:grade-setting' %}" class="btn btn-outline-secondary w-100 mt-2 py-2">
+                                    <i class="bi bi-x me-2"></i>Cancel
+                                </a>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grade Scale List -->
+            <div class="col-md-8 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-primary d-flex justify-content-between align-items-center py-3">
+                        <h6 class="m-0 fw-bold text-white">
+                            <i class="bi bi-list-ul me-2"></i>Grade Scale List
+                        </h6>
+                        <span class="badge bg-info text-dark">{{ grade_scales.count }} item{{ grade_scales.count|pluralize }}</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th style="width: 120px" class="text-center">Actions</th>
+                                    <th>Letter Grade</th>
+                                    <th>From (%)</th>
+                                    <th>To (%)</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for grade_scale in grade_scales %}
+                                <tr {% if is_editing_grade_scale and edit_grade_scale.id == grade_scale.id %}class="table-info"{% endif %}>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'records:grade-setting' %}?edit_grade_scale={{ grade_scale.id }}"
+                                               class="btn btn-outline-primary btn-sm"
+                                               title="Edit"
+                                               data-bs-toggle="tooltip"
+                                               data-bs-title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button class="btn btn-outline-danger btn-sm"
+                                                    title="Delete"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteGradeScaleModal-{{ grade_scale.id }}">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+
+                                        <!-- Delete Confirmation Modal -->
+                                        <div class="modal fade" id="deleteGradeScaleModal-{{ grade_scale.id }}"
+                                             tabindex="-1" aria-labelledby="deleteGradeScaleModalLabel-{{ grade_scale.id }}"
+                                             aria-hidden="true">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header bg-danger text-white">
+                                                        <h5 class="modal-title" id="deleteGradeScaleModalLabel-{{ grade_scale.id }}">
+                                                            <i class="bi bi-exclamation-circle me-2"></i>Confirm Deletion
+                                                        </h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <p>Are you sure you want to permanently delete <strong>{{ grade_scale.letter_grade }}</strong> grade scale?</p>
+                                                        <p class="text-muted small">This action cannot be undone.</p>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                            <i class="bi bi-x me-1"></i>Cancel
+                                                        </button>
+                                                        <form method="post" action="{% url 'records:grade-setting' %}">
+                                                            {% csrf_token %}
+                                                            <input type="hidden" name="delete_id" value="{{ grade_scale.id }}">
+                                                            <input type="hidden" name="form_type" value="grade_scale">
+                                                            <button type="submit" class="btn btn-danger">
+                                                                <i class="bi bi-trash me-1"></i>Delete
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="fw-bold">{{ grade_scale.letter }}</td>
+                                    <td>{{ grade_scale.min_percentage }}</td>
+                                    <td>{{ grade_scale.max_percentage }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">
+                                        <div class="d-flex flex-column align-items-center text-muted">
+                                            <i class="bi bi-inbox fs-1 mb-3"></i>
+                                            <h5>No grade scales found</h5>
+                                            <p class="mb-0">Get started by adding your first grade scale</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize Bootstrap tooltips
+        const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+    });
+</script>
+{% endblock %}

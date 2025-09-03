@@ -1,0 +1,254 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-vh-100  p-4">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="mb-5">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <a href="/" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+            <h1 class="fw-bold text-dark">Reports & Transcripts</h1>
+            <p class="text-muted mt-1">Generate report cards and transcripts for students</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Report Configuration -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-1">Report Configuration</h5>
+                        <p class="card-subtitle text-muted">Select parameters for report generation</p>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" action="{% url 'records:grade-report' %}">
+                            {% csrf_token %}
+                            
+                            <!-- Term Selection -->
+                            <div class="mb-3">
+                                <label class="form-label">Term/Semester</label>
+                                <select class="form-select" name="term" required>
+                                    {% for term in terms %}
+                                        <option value="{{ term.id }}" {% if term.id|stringformat:"s" == selected_term|stringformat:"s" %}selected{% endif %}>
+                                            {{ term.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Course Selection -->
+                            <div class="mb-3">
+                                <label class="form-label">Course</label>
+                                <select class="form-select" name="course" required>
+                                    <option value="">Select course</option>
+                                    <option value="all" {% if selected_course == 'all' %}selected{% endif %}>All Courses</option>
+                                    {% for course in courses %}
+                                        <option value="{{ course.id }}" {% if course.id|stringformat:"s" == selected_course|stringformat:"s" %}selected{% endif %}>
+                                            {{ course.subject.name }} ({{ course.code }})
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Report Type -->
+                            <div class="mb-4">
+                                <label class="form-label">Report Type</label>
+                                <select class="form-select" name="report_type" required>
+                                    <option value="">Select report type</option>
+                                    <option value="transcript" {% if report_type == 'transcript' %}selected{% endif %}>Official Transcript</option>
+                                    <option value="reportcard" {% if report_type == 'reportcard' %}selected{% endif %}>Report Card</option>
+                                    <option value="progress" {% if report_type == 'progress' %}selected{% endif %}>Progress Report</option>
+                                    <option value="summary" {% if report_type == 'summary' %}selected{% endif %}>Grade Summary</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-download me-2"></i>
+                                Generate Report
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Term Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex flex-column gap-2">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Total Students:</span>
+                                <span class="badge bg-light text-dark">71</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Average Grade:</span>
+                                <span class="badge bg-light text-dark">B+ (87.3%)</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Pass Rate:</span>
+                                <span class="badge bg-light text-dark">94.4%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report Preview -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-1">Report Preview</h5>
+                        <p class="card-subtitle text-muted">
+                            {% for term in terms %}
+                                {% if term.id|stringformat:"s" == selected_term|stringformat:"s" %}{{ term.name }}{% endif %}
+                            {% endfor %}
+                            -
+                            {% if selected_course == 'all' %}
+                                All Courses
+                            {% else %}
+                                {% for course in courses %}
+                                    {% if course.id|stringformat:"s" == selected_course|stringformat:"s" %}{{ course.subject.name }}{% endif %}
+                                {% endfor %}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="card-body">
+                        {% if selected_term and selected_course and report_type %}
+                            <div class="d-flex flex-column gap-4">
+                                <!-- Report Header -->
+                                <div class="text-center border-bottom pb-3">
+                                    <h2 class="fw-bold">Academic Report</h2>
+                                    <p class="text-muted">
+                                        {% for term in terms %}
+                                            {% if term.id|stringformat:"s" == selected_term|stringformat:"s" %}{{ term.name }}{% endif %}
+                                        {% endfor %}
+                                    </p>
+                                    {% if selected_course != 'all' %}
+                                        <p class="text-muted small">
+                                            {% for course in courses %}
+                                                {% if course.id|stringformat:"s" == selected_course|stringformat:"s" %}{{ course.subject.name }}{% endif %}
+                                            {% endfor %}
+                                        </p>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Student Grades Table -->
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr class="border-top border-bottom">
+                                                <th class="text-start">Student</th>
+                                                <th class="text-center">ID</th>
+                                                <th class="text-center">Exams</th>
+                                                <th class="text-center">Quizzes</th>
+                                                <th class="text-center">Assignments</th>
+                                                <th class="text-center">Participation</th>
+                                                <th class="text-center">Overall</th>
+                                                <th class="text-center">Grade</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for student in sample_students %}
+                                                <tr class="border-bottom">
+                                                    <td class="fw-medium">{{ student.name }}</td>
+                                                    <td class="text-center text-muted">{{ student.student_id }}</td>
+                                                    {% comment %} <td class="text-center">
+                                                        {% widthratio student.grades.exams|length 1 student.grades.exams|um as exam_avg %}
+                                                        {% widthratio exam_avg student.grades.exams|length 1 %}
+                                                        %
+                                                    </td>
+                                                    <td class="text-center">
+                                                        {% widthratio student.grades.quizzes|length 1 student.grades.quizzes|sum as quiz_avg %}
+                                                        {% widthratio quiz_avg student.grades.quizzes|length 1 %}
+                                                        %
+                                                    </td>
+                                                    <td class="text-center">
+                                                        {% widthratio student.grades.assignments|length 1 student.grades.assignments|sum as assign_avg %}
+                                                        {% widthratio assign_avg student.grades.assignments|length 1 %}
+                                                        %
+                                                    </td> {% endcomment %}
+                                                    <td class="text-center">{{ student.grades.participation }}%</td>
+                                                    <td class="text-center fw-semibold">{{ student.overall }}%</td>
+                                                    <td class="text-center">
+                                                        {% if student.overall >= 90 %}
+                                                            <span class="badge bg-primary">A</span>
+                                                        {% elif student.overall >= 80 %}
+                                                            <span class="badge bg-info">B</span>
+                                                        {% elif student.overall >= 70 %}
+                                                            <span class="badge bg-success">C</span>
+                                                        {% elif student.overall >= 60 %}
+                                                            <span class="badge bg-warning">D</span>
+                                                        {% else %}
+                                                            <span class="badge bg-danger">F</span>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Report Footer -->
+                                <div class="border-top pt-3 text-muted small">
+                                    <p>Generated on: {{ current_date }}</p>
+                                    <p>Instructor: Prof. Anderson</p>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5 text-muted">
+                                <i class="bi bi-file-text fs-1 opacity-50"></i>
+                                <p class="mt-2">Select term, course, and report type to preview</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Templates -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-1">Available Report Templates</h5>
+                <p class="card-subtitle text-muted">Choose from different report formats</p>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="border rounded p-3 h-100 hover-shadow cursor-pointer">
+                            <i class="bi bi-file-text fs-3 text-primary"></i>
+                            <h6 class="fw-semibold mt-2">Official Transcript</h6>
+                            <p class="text-muted small mb-0">Complete academic record with all courses and grades</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="border rounded p-3 h-100 hover-shadow cursor-pointer">
+                            <i class="bi bi-people fs-3 text-success"></i>
+                            <h6 class="fw-semibold mt-2">Class Report</h6>
+                            <p class="text-muted small mb-0">Summary report for entire class performance</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="border rounded p-3 h-100 hover-shadow cursor-pointer">
+                            <i class="bi bi-calendar fs-3 text-purple"></i>
+                            <h6 class="fw-semibold mt-2">Progress Report</h6>
+                            <p class="text-muted small mb-0">Mid-term progress and improvement areas</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="border rounded p-3 h-100 hover-shadow cursor-pointer">
+                            <i class="bi bi-download fs-3 text-orange"></i>
+                            <h6 class="fw-semibold mt-2">Grade Summary</h6>
+                            <p class="text-muted small mb-0">Quick overview of student performance</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+<!-- Assign Teacher Modal -->
+<div class="modal fade" id="assignSubjectTeacherModal" tabindex="-1" aria-labelledby="assignSubjectTeacherModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <div class="d-flex align-items-center">
+                    <i class="mdi mdi-account-tie fs-4 me-2"></i>
+                    <h5 class="modal-title mb-0" id="assignSubjectTeacherModalLabel">Assign Subject Teacher</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="assignSubjectTeacherForm" method="post">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <input type="hidden" id="subjectId" name="subject_id">
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Select Teacher</label>
+                        <p class="text-muted small mb-3">Choose a teacher to assign to this subject</p>
+
+                        <div class="input-group mb-3">
+                            <span class="input-group-text bg-light"><i class="mdi mdi-magnify"></i></span>
+                            <input type="text" class="form-control" id="teacherSearch" placeholder="Search teachers...">
+                        </div>
+
+                        <div class="border rounded" style="max-height: 300px; overflow-y: auto;">
+                            <div class="list-group list-group-flush" id="subjectTeacherSelect">
+                                {% for teacher in available_teachers %}
+                                <div class="list-group-item list-group-item-action">
+                                    <div class="form-check d-flex align-items-center py-2">
+                                        <input class="form-check-input me-3"
+                                               type="radio"
+                                               value="{{ teacher.id }}"
+                                               name="teacher"
+                                               id="teacher_{{ teacher.id }}"
+                                               {% if teacher.id == current_teacher_id %}checked{% endif %}>
+                                        <label class="form-check-label d-flex flex-column w-100" for="teacher_{{ teacher.id }}">
+                                            <span class="fw-medium">{{ teacher.get_full_name }}</span>
+                                            <small class="text-muted">{{ teacher.staff_number }}</small>
+                                            {% if teacher.subjects_taught %}
+                                            <small class="text-primary mt-1">
+                                                <i class="mdi mdi-book-outline me-1"></i>
+                                                Teaches: {{ teacher.subjects_taught|join:", "|truncatewords:5 }}
+                                            </small>
+                                            {% endif %}
+                                        </label>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <div class="list-group-item text-center text-muted py-4">
+                                    No teachers available to assign
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 bg-light">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                        <i class="mdi mdi-close-circle-outline me-1"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        <i class="mdi mdi-account-check-outline me-1"></i> Assign Teacher
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Consistent styling with subjects modal */
+    .form-check-input[type="radio"] {
+        width: 1.2em;
+        height: 1.2em;
+        margin-top: 0.2em;
+    }
+    .form-check-input[type="radio"]:checked {
+        background-color: var(--bs-primary);
+        border-color: var(--bs-primary);
+    }
+    .list-group-item:hover {
+        background-color: rgba(var(--bs-primary-rgb), 0.05);
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Teacher search functionality
+    const teacherSearch = document.getElementById('teacherSearch');
+    if (teacherSearch) {
+        teacherSearch.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const items = document.querySelectorAll('#subjectTeacherSelect .list-group-item');
+
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+    }
+
+});
+</script>

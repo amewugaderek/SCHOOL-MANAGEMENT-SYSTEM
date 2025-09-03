@@ -1,0 +1,18 @@
+{% if pickup_persons %}
+<div class="card shadow mb-4">
+    <div class="card-header bg-info text-white">
+        <h4 class="mb-0"><i class="bi bi-car-front-fill me-2"></i>Pickup Persons</h4>
+    </div>
+    <div class="card-body">
+        {% for person in pickup_persons %}
+        <div class="mb-3 {% if not forloop.last %}border-bottom pb-3{% endif %}">
+            <p><strong>Name:</strong> {{ person.name }}</p>
+            <p><strong>Phone:</strong> {{ person.phone }}</p>
+            <p><strong>Relationship:</strong> {{ person.relationship }}</p>
+        </div>
+        {% empty %}
+        <p>No pickup persons specified.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}

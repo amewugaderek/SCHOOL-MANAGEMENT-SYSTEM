@@ -1,0 +1,99 @@
+{% load static %}
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidenav" aria-labelledby="sidenavLabel">
+    <!-- Offcanvas Header -->
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title fw-bold" id="sidenavLabel">Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+
+    <!-- Search Form -->
+    <div class="offcanvas-search">
+        <form action="#" method="get" class="d-flex">
+            <input type="search" name="keys" class="form-control me-2" placeholder="Search..." aria-label="Search">
+            <button type="submit" class="btn btn-outline-primary">Search</button>
+        </form>
+    </div>
+
+    <!-- Offcanvas Body -->
+    <div class="offcanvas-body">
+        <ul class="cd-primary-nav nav-visible">
+            <li class="nav-item">
+                <a class="nav-link fw-bold" href="{% url 'website:home' %}"><i class="fas fa-home me-2"></i>Home</a>
+            </li>
+            <!-- Academics Dropdown -->
+            <li class="nav-item">
+                <a class="nav-link fw-bold d-flex justify-content-between align-items-center" href="#" data-bs-toggle="collapse" data-bs-target="#academicsSubmenu" aria-expanded="false" aria-controls="academicsSubmenu">
+                    <span><i class="fas fa-book me-2"></i>Academics</span>
+                    <i class="fas fa-chevron-down"></i>
+                </a>
+                <div class="collapse" id="academicsSubmenu">
+                    <ul class="nav submenu">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Programs</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Faculties</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Calendar</a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link fw-bold" href="#"><i class="fas fa-user-graduate me-2"></i>Admissions</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link fw-bold" href="#"><i class="fas fa-envelope me-2"></i>Contact</a>
+            </li>
+
+            <!-- About Dropdown -->
+            <li class="nav-item">
+                <a class="nav-link fw-bold d-flex justify-content-between align-items-center" href="#" data-bs-toggle="collapse" data-bs-target="#aboutSubmenu" aria-expanded="false" aria-controls="aboutSubmenu">
+                    <span><i class="fas fa-info-circle me-2"></i>About</span>
+                    <i class="fas fa-chevron-down"></i>
+                </a>
+                <div class="collapse" id="aboutSubmenu">
+                    <ul class="nav submenu">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Brief History</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Mission & Vision</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Leadership</a>
+                        </li>
+
+                    </ul>
+                </div>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link fw-bold" href="{% url 'authentication:login' %}"><i class="fas fa-sign-in-alt me-2"></i>Staff</a>
+            </li>
+        </ul>
+
+         <!-- Include Footer Partial -->
+
+
+    </div>
+
+    <!-- Offcanvas Footer -->
+    <div class="offcanvas-body">
+        <div class="text-muted">
+            <h6 class="fw-bold"> {{ school.name }}</h6>
+            <p class="mb-1"> {{ school.address }} </p>
+            <p class="mb-1">Phone: {{ school.landline }}</p>
+            <p class="mb-1">Email: {{ school.email }}</p>
+        </div>
+        <div class="footer-links">
+            <a href="#" class="text-decoration-none me-2">About</a>
+            <a href="{% url 'school:admission-apply' %}" class="text-decoration-none me-2">Admissions</a>
+            <a href="#" class="text-decoration-none">Contact</a>
+        </div>
+        <hr>
+        <p class="text-muted small mb-0">© 2025 {{ school.name }}. All rights reserved.</p>
+    </div>
+</div>

@@ -1,0 +1,242 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-vh-100  p-4">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="mb-5">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <a href="#" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Back to Students
+                </a>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="fw-bold text-dark">Student Report</h1>
+                    <p class="text-muted mt-1">Comprehensive academic performance overview</p>
+                </div>
+                <div class="d-flex gap-3">
+                    <form method="get" class="d-flex">
+                        <select name="term" class="form-select" onchange="this.form.submit()">
+                            {% for term in terms %}
+                                <option value="{{ term.id }}" {% if term.id == selected_term %}selected{% endif %}>
+                                    {{ term.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                    <button class="btn btn-primary">
+                        <i class="bi bi-download me-2"></i>
+                        Export Report
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Student Profile -->
+            <div class="col-lg-3">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Student Profile</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <img src="{{ student.photo }}" alt="{{ student.name }}" 
+                                 class="rounded-circle" width="120" height="120">
+                            <h3 class="mt-3">{{ student.name }}</h3>
+                            <p class="text-muted">{{ student.id }}</p>
+                            <span class="badge bg-light text-dark">{{ student.grade }}</span>
+                        </div>
+
+                        <div class="border-top pt-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-envelope me-2 text-muted"></i>
+                                <span>{{ student.email }}</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-telephone me-2 text-muted"></i>
+                                <span>{{ student.phone }}</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-calendar me-2 text-muted"></i>
+                                <span>Enrolled: {{ student.enrollment_date }}</span>
+                            </div>
+                        </div>
+
+                        <div class="border-top pt-3 mt-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Overall GPA:</span>
+                                <strong class="text-primary">{{ weighted_gpa }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Class Rank:</span>
+                                <strong>{{ student.class_rank }} of {{ student.total_students }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Attendance:</span>
+                                <strong class="{% if student.attendance >= 95 %}text-success{% elif student.attendance >= 90 %}text-warning{% else %}text-danger{% endif %}">
+                                    {{ student.attendance }}%
+                                </strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Total Credits:</span>
+                                <strong>{{ total_credits }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Academic Alerts -->
+                <div class="card mt-4">
+                    <div class="card-header d-flex align-items-center">
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+                        <h5 class="card-title mb-0">Academic Alerts</h5>
+                    </div>
+                    {% comment %} <div class="card-body">
+                        {% with alerts=course_grades|filter_grade_below:85 %}
+                            {% if alerts %}
+                                {% for course in alerts %}
+                                    <div class="alert alert-warning p-2 mb-2">
+                                        <div class="fw-bold">{{ course.course_name }}</div>
+                                        <small>Current grade: {{ course.current_grade }}% - Consider additional support</small>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="alert alert-success p-2">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        <span>No academic concerns</span>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endwith %}
+                    </div> {% endcomment %}
+                </div>
+            </div>
+
+            <!-- Course Performance -->
+            <div class="col-lg-9">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Academic Performance Summary</h5>
+                        <p class="card-subtitle text-muted">
+                            {% for term in terms %}
+                                {% if term.id == selected_term %}{{ term.name }}{% endif %}
+                            {% endfor %}
+                        </p>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6 col-md-3 mb-3 mb-md-0">
+                                <div class="fs-2 fw-bold text-primary">{{ student.overall_average }}%</div>
+                                <div class="text-muted small">Overall Average</div>
+                            </div>
+                            <div class="col-6 col-md-3 mb-3 mb-md-0">
+                                <div class="fs-2 fw-bold text-success">{{ weighted_gpa }}</div>
+                                <div class="text-muted small">GPA</div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="fs-2 fw-bold text-purple">{{ course_grades|length }}</div>
+                                <div class="text-muted small">Courses</div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="fs-2 fw-bold text-orange">{{ total_credits }}</div>
+                                <div class="text-muted small">Total Credits</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% for course in course_grades %}
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1">{{ course.course_name }}</h5>
+                            <p class="card-subtitle text-muted mb-0">
+                                {{ course.course_id }} • {{ course.instructor }} • {{ course.credits }} Credits
+                            </p>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            {% if course.trend == "up" %}
+                                <i class="bi bi-graph-up-arrow text-success"></i>
+                            {% elif course.trend == "down" %}
+                                <i class="bi bi-graph-down-arrow text-danger"></i>
+                            {% endif %}
+                           
+                            <div class="text-end">
+                                <div class="fw-bold 
+                                    {% if course.current_grade >= 90 %}text-success
+                                    {% elif course.current_grade >= 80 %}text-primary
+                                    {% elif course.current_grade >= 70 %}text-warning
+                                    {% else %}text-danger{% endif %}">
+                                    {{ course.current_grade }}%
+                                </div>
+                                <div class="text-muted small">Current Grade</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="fw-bold mb-3">Assessment Breakdown</h6>
+                                <div class="list-group list-group-flush">
+                                    {% for assessment in course.assessments %}
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="fw-bold">{{ assessment.type }}</div>
+                                            <small class="text-muted">
+                                                {{ assessment.count }} entries • {{ assessment.weight }}% weight
+                                            </small>
+                                        </div>
+                                        <span class="badge 
+                                            {% if assessment.average >= 90 %}bg-success
+                                            {% elif assessment.average >= 80 %}bg-primary
+                                            {% elif assessment.average >= 70 %}bg-warning
+                                            {% else %}bg-danger{% endif %}">
+                                            {{ assessment.average }}%
+                                        </span>
+                                    </div>
+                                    {% endfor %}
+                                    <div class="list-group-item bg-light">
+                                        <div class="d-flex justify-content-between">
+                                            <span>Attendance:</span>
+                                            <strong class="{% if course.attendance >= 95 %}text-success{% elif course.attendance >= 90 %}text-warning{% else %}text-danger{% endif %}">
+                                                {{ course.attendance }}%
+                                            </strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mt-4 mt-md-0">
+                                <h6 class="fw-bold mb-3">Recent Grades</h6>
+                                <div class="list-group">
+                                    {% for grade in course.recent_grades %}
+                                    <div class="list-group-item">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <div class="fw-bold">{{ grade.topic }}</div>
+                                                <small class="text-muted">
+                                                    {{ grade.type }} • {{ grade.date }}
+                                                </small>
+                                            </div>
+                                            <div class="text-end">
+                                               
+                                              
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

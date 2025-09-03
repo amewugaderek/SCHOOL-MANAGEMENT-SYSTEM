@@ -1,0 +1,15 @@
+{% if medical_info %}
+<div class="card shadow mb-4">
+    <div class="card-header bg-danger text-white">
+        <h4 class="mb-0"><i class="bi bi-heart-fill me-2"></i>Medical Information</h4>
+    </div>
+    <div class="card-body">
+        <p><strong>Medical Condition:</strong> {{ medical_info.has_medical_condition|yesno:"Yes,No" }}</p>
+        {% if medical_info.has_medical_condition %}
+        <p><strong>Details:</strong> {{ medical_info.condition_details }}</p>
+        {% endif %}
+        <p><strong>Physical Disability:</strong> {{ medical_info.physical_disability|default:"None" }}</p>
+        <p><strong>Allergies:</strong> {{ medical_info.allergies|default:"None" }}</p>
+    </div>
+</div>
+{% endif %}

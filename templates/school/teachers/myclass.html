@@ -1,0 +1,82 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+
+    <div class = "container-fluid mt-5" >
+        {% if my_class %}
+            <!-- Overview -->
+            <div class = "alert alert-light d-flex justify-content-between align-items-center mb-4 border" >
+                <div >
+                    <h5 class = "mb-1 fw-bold text-primary" >Assigned Subjects Overview</h5 >
+                    <span class = "text-muted" >Total subjects assigned: <strong >{{ my_class.count }}</strong ></span >
+                </div >
+                <div >
+                    <i class = "mdi mdi-teach mdi-36px text-primary" ></i >
+                </div >
+            </div >
+
+            <div class = "row" >
+                {% for class_subject in my_class.all %}
+                    {% with grade_class=class_subject.grade_class subject=class_subject.subject students=my_class.students %}
+                        <div class = "col-md-6 mb-4" >
+                        <div class = "card h-100 border-start border-primary shadow-sm" >
+                            <div class = "card-body" >
+                                <h5 class = "fw-bold text-primary" >{{ subject.name }}</h5 >
+                                <p class = "text-muted mb-2" >
+                                    {% if subject.code %}
+                                        <small ><i
+                                                class = "mdi mdi-identifier me-1" ></i >Code: {{ subject.code }}</small >
+                                        <br >
+                                    {% endif %}
+
+                                </p >
+
+                                <hr >
+
+                                <p ><strong >Class:</strong > {{ grade_class.class_name }}</p >
+                                <p ><strong >Location:</strong > {{ grade_class.location| default:"Not provided" }}</p >
+                                <p ><strong >Total Students:</strong > {{ grade_class.student.count|default:"0" }}</p >
+
+                                <p >
+                                    <strong >Class Teacher:</strong >
+                                    {% if grade_class.class_teacher %}
+                                        {{ grade_class.class_teacher.get_full_name|default:"No name" }}
+                                    {% else %}
+                                        <span class = "text-muted" >Not assigned</span >
+                                    {% endif %}
+                                </p >
+
+                                
+
+                                <div class = "d-flex gap-2 mt-3" >
+                                    <a href = "{% url 'school:subject_student_list' slug=grade_class.slug subject_slug=subject.slug %}"
+                                       class = "btn btn-outline-primary btn-sm" >
+                                        <i class = "mdi mdi-account-group-outline me-1" ></i > View Students
+                                    </a >
+
+
+                                    <a href = "#"
+                                       class = "btn btn-outline-success btn-sm" >
+                                        <i class = "mdi mdi-file-excel me-1" ></i > Export
+                                    </a >
+                                </div >
+                            </div >
+                        </div >
+                    </div >
+                    {% endwith %}
+                {% empty %}
+                    <div class = "col-12 text-center py-4" >
+                        <div class = "alert alert-info mb-0" >
+                            <i class = "mdi mdi-information-outline me-2" ></i > No subjects assigned to this class.
+                        </div >
+                    </div >
+                {% endfor %}
+            </div >
+        {% elif error %}
+            <div class = "alert alert-warning text-center" >{{ error }}</div >
+        {% else %}
+            <div class = "alert alert-info text-center" >No class assigned.</div >
+        {% endif %}
+    </div >
+
+{% endblock %}

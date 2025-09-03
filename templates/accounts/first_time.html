@@ -1,0 +1,225 @@
+{% extends 'backend/layout/base.html' %}
+{% load static %}
+
+{% block title %}Change Password - First Login{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex align-items-center">
+                        <i class="ti ti-lock fs-4  me-2"></i>
+                        <h5 class="mb-0 text-white ">First Login Password Change</h5>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- Alert Banner -->
+                    <div class="alert alert-warning d-flex align-items-center mb-4">
+                        <i class="ti ti-alert-circle fs-4 me-3"></i>
+                        <div>
+                            <strong>Security Notice:</strong> You must change your temporary password before accessing the system.
+                        </div>
+                    </div>
+
+                    <!-- Password Change Form -->
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="old_password" value="{{ user.password }}">
+
+                        <div class="mb-4">
+                            <label for="new_password1" class="form-label">
+                                <i class="ti ti-key me-1"></i> New Password
+                            </label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="new_password1" name="new_password1"
+                                       placeholder="Create new password" required>
+                                <button class="btn btn-outline-secondary toggle-password" type="button"
+                                        data-target="new_password1">
+                                    <i class="ti ti-eye"></i>
+                                </button>
+                            </div>
+                            <div class="password-strength mt-2">
+                                <div class="progress" style="height: 4px;">
+                                    <div class="progress-bar bg-danger" role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <small class="text-muted d-block mt-1">Password strength: <span id="strength-text">Weak</span></small>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="new_password2" class="form-label">
+                                <i class="ti ti-key me-1"></i> Confirm New Password
+                            </label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="new_password2" name="new_password2"
+                                       placeholder="Re-enter new password" required>
+                                <button class="btn btn-outline-secondary toggle-password" type="button"
+                                        data-target="new_password2">
+                                    <i class="ti ti-eye"></i>
+                                </button>
+                            </div>
+                            <div id="password-match" class="small mt-1" style="display: none;">
+                                <i class="ti ti-check text-success"></i> Passwords match
+                            </div>
+                        </div>
+
+                        <!-- Password Requirements Card -->
+                        <div class="card border-light mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="ti ti-shield-lock me-1"></i> Password Requirements
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled small mb-0">
+                                    <li class="mb-2 requirement-item" data-requirement="length">
+                                        <i class="ti ti-circle-x text-danger me-1"></i>
+                                        <span>Minimum 8 characters</span>
+                                    </li>
+                                    <li class="mb-2 requirement-item" data-requirement="uppercase">
+                                        <i class="ti ti-circle-x text-danger me-1"></i>
+                                        <span>At least one uppercase letter (A-Z)</span>
+                                    </li>
+                                    <li class="mb-2 requirement-item" data-requirement="lowercase">
+                                        <i class="ti ti-circle-x text-danger me-1"></i>
+                                        <span>At least one lowercase letter (a-z)</span>
+                                    </li>
+                                    <li class="mb-2 requirement-item" data-requirement="number">
+                                        <i class="ti ti-circle-x text-danger me-1"></i>
+                                        <span>At least one number (0-9)</span>
+                                    </li>
+                                    <li class="requirement-item" data-requirement="special">
+                                        <i class="ti ti-circle-x text-danger me-1"></i>
+                                        <span>At least one special character (!@#$%^&*)</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Error Messages -->
+                        {% if form.errors %}
+                            <div class="alert alert-danger">
+                                <ul class="mb-0">
+                                    {% for field in form %}
+                                        {% for error in field.errors %}
+                                            <li><i class="ti ti-alert-triangle me-1"></i> {{ error }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+
+                        <!-- Submit Button -->
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="ti ti-device-floppy me-1"></i> Change Password & Continue
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle password visibility
+    document.querySelectorAll('.toggle-password').forEach(button => {
+        button.addEventListener('click', function() {
+            const target = document.getElementById(this.dataset.target);
+            const icon = this.querySelector('i');
+            if (target.type === 'password') {
+                target.type = 'text';
+                icon.classList.replace('ti-eye', 'ti-eye-off');
+            } else {
+                target.type = 'password';
+                icon.classList.replace('ti-eye-off', 'ti-eye');
+            }
+        });
+    });
+
+    // Password strength checker
+    const passwordInput = document.getElementById('new_password1');
+    const confirmInput = document.getElementById('new_password2');
+    const strengthBar = document.querySelector('.progress-bar');
+    const strengthText = document.getElementById('strength-text');
+    const passwordMatch = document.getElementById('password-match');
+    
+    if (passwordInput) {
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            
+            // Check requirements
+            const requirements = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /[0-9]/.test(password),
+                special: /[^A-Za-z0-9]/.test(password)
+            };
+            
+            // Update requirement indicators
+            Object.entries(requirements).forEach(([key, met]) => {
+                const item = document.querySelector(`.requirement-item[data-requirement="${key}"] i`);
+                if (item) {
+                    item.classList.toggle('ti-circle-x', !met);
+                    item.classList.toggle('ti-check', met);
+                    item.classList.toggle('text-danger', !met);
+                    item.classList.toggle('text-success', met);
+                }
+                if (met) strength += 20;
+            });
+            
+            // Update strength meter
+            strengthBar.style.width = strength + '%';
+            strengthBar.classList.remove('bg-danger', 'bg-warning', 'bg-success');
+            
+            if (strength < 40) {
+                strengthBar.classList.add('bg-danger');
+                strengthText.textContent = 'Weak';
+            } else if (strength < 70) {
+                strengthBar.classList.add('bg-warning');
+                strengthText.textContent = 'Moderate';
+            } else {
+                strengthBar.classList.add('bg-success');
+                strengthText.textContent = 'Strong';
+            }
+            
+            // Check password match
+            checkPasswordMatch();
+        });
+    }
+    
+    // Password match checker
+    if (confirmInput) {
+        confirmInput.addEventListener('input', checkPasswordMatch);
+    }
+    
+    function checkPasswordMatch() {
+        if (passwordInput && confirmInput) {
+            const match = passwordInput.value === confirmInput.value && passwordInput.value.length > 0;
+            passwordMatch.style.display = match ? 'block' : 'none';
+        }
+    }
+    
+    // Form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+});
+</script>
+{% endblock %}

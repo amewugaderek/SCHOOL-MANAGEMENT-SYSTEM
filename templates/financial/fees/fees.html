@@ -1,0 +1,153 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+    <div class="row-cols-1">
+        <div class="row flex-grow">
+            <div class="col-12 grid-margin stretch-card">
+                <div class="card card-rounded">
+                    <div class="card-body">
+                        <div class="d-sm-flex justify-content-between align-items-start">
+                            <div>
+                                <h4 class="card-title card-title-dash">Student Fee Payments</h4>
+                                <p class="card-subtitle card-subtitle-dash">
+                                    Total Payments: {{ student_fees.count }}
+                                </p>
+                            </div>
+                            <div>
+                                {# Add actions here if needed #}
+                            </div>
+                        </div>
+
+                        <div class="table-responsive mt-4">
+                            <form method="get" class="mb-3">
+                                <div class="row">
+                                    <!-- Filter: Student Name -->
+                                    <div class="col-md-3">
+                                        <label for="id_student_name">Student Name</label>
+                                        <input type="text" class="form-control" id="id_student_name" name="student_name"
+                                               placeholder="Enter student name" value="{{ request.GET.student_name }}">
+                                    </div>
+
+                                    <!-- Filter: Grade Level -->
+                                    <div class="col-md-2">
+                                        <label for="id_grade_level">Grade Level</label>
+                                        <input type="text" class="form-control" id="id_grade_level" name="grade_level"
+                                               placeholder="e.g. 1" value="{{ request.GET.grade_level }}">
+                                    </div>
+
+                                    <!-- Filter: Status -->
+                                    <div class="col-md-2">
+                                        <label for="id_status">Status</label>
+                                        <select class="form-control" name="status" id="id_status">
+                                            <option value="">All</option>
+                                            <option value="paid"
+                                                    {% if request.GET.status == "paid" %}selected{% endif %}>Paid
+                                            </option>
+                                            <option value="partial"
+                                                    {% if request.GET.status == "partial" %}selected{% endif %}>Partial
+                                            </option>
+                                            <option value="pending"
+                                                    {% if request.GET.status == "pending" %}selected{% endif %}>Pending
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Submit & Reset -->
+                                    <div class="col-md-2 d-flex align-items-end">
+                                        <button type="submit" class="btn btn-primary w-100 me-2">Filter</button>
+                                        <a href="{{ request.path }}" class="btn btn-secondary w-100">Reset</a>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <table class="table select-table">
+                                <thead>
+                                <tr>
+                                    <th>Actions</th>
+                                    <th>Student</th>
+                                    <th>Class</th>
+                                    <th>Amount Due</th>
+                                    <th>Paid</th>
+                                    <th>Balance</th>
+                                    <th>Status</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for fee in student_fees %}
+                                    <tr>
+
+                                        <td class="text-center">
+                                            <a href="#" class="btn btn-outline-warning btn-sm">
+                                                <i class="mdi mdi-cash-multiple"></i> Payment
+                                            </a>
+                                            <a href="{% url 'profile:student-details' slug=fee.student.slug %}"
+                                               class="btn btn-outline-info btn-sm">
+                                                <i class="mdi mdi-eye"></i> View Details
+                                            </a>
+
+                                        </td>
+                                        <td>{{ fee.student.get_full_name }}</td>
+                                        <td>{{ fee.student.current_class|default:"Not assigned" }}</td>
+                                        <td>₵{{ fee.amount_due }}</td>
+                                        <td>₵{{ fee.amount_paid|floatformat:2 }}</td>
+                                        <td>
+                                            {#                                            ₵{{ fee.amount_due|floatformat:2|add:"-{}".format(fee.amount_paid)|floatformat:2 }}</td>#}
+                                        <td>
+                                        <span class="badge bg-{% if fee.status == 'Paid' %}success{% elif fee.status == 'Partial' %}warning{% else %}secondary{% endif %}">
+                                            {{ fee.status }}
+                                        </span>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="9" class="text-center py-4 text-muted">
+                                            <i class="mdi mdi-exclamation me-2"></i> No student fees found.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+
+                            {% if is_paginated %}
+                                <nav class="mt-3">
+                                    <ul class="pagination justify-content-center">
+                                        {% if page_obj.has_previous %}
+                                            <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+                                            <li class="page-item"><a class="page-link"
+                                                                     href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                            </li>
+                                        {% endif %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                                        </li>
+                                        {% if page_obj.has_next %}
+                                            <li class="page-item"><a class="page-link"
+                                                                     href="?page={{ page_obj.next_page_number }}">Next</a>
+                                            </li>
+                                            <li class="page-item"><a class="page-link"
+                                                                     href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                                            </li>
+                                        {% endif %}
+                                    </ul>
+                                </nav>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Select/Deselect all checkboxes
+        document.getElementById("check-all").addEventListener("change", function () {
+            const checkboxes = document.querySelectorAll("tbody .form-check-input");
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+        });
+    </script>
+{% endblock %}

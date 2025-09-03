@@ -1,0 +1,89 @@
+{% extends 'layout/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+    <div class="d-flex justify-content-center align-items-center vh-100">
+        <div class="col-md-8 col-lg-5">
+            <div class="card shadow-lg">
+                <div class="card-body">
+                    <h4 class="card-title text-center">Update Department</h4>
+                    <p class="card-description text-center">Modify the details below</p>
+
+                    <form class="form-icons" method="post" enctype="multipart/form-data" action="{% url 'school:department-update' department.pk %}">
+                        {% csrf_token %}
+
+                        <div class="form-group">
+                            <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="text-danger">{{ form.name.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger">{{ form.description.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.head.id_for_label }}">{{ form.head.label }}</label>
+                            {{ form.head }}
+                            {% if form.head.errors %}
+                                <div class="text-danger">{{ form.head.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.department_icon.id_for_label }}">{{ form.department_icon.label }}</label>
+                            {{ form.department_icon }}
+                            {% if form.department_icon.errors %}
+                                <div class="text-danger">{{ form.department_icon.errors }}</div>
+                            {% endif %}
+
+                            <div class="mt-2">
+                                {% if department.department_icon %}
+                                    <img id="imagePreview" src="{{ department.department_icon.url }}" alt="Current Image" class="img-thumbnail" width="150">
+                                {% else %}
+                                    <img id="imagePreview" src="#" alt="Image Preview" class="img-thumbnail d-none" width="150">
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex justify-content-end mt-3">
+                            <button type="submit" class="btn btn-outline-info ml-2" name="action" value="save">Update</button>
+                            <a href="{% url 'school:department-list' %}" class="btn btn-outline-danger ml-2">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extr_js %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let fileInput = document.querySelector('input[name="department_icon"]');
+            let imagePreview = document.getElementById("imagePreview");
+
+            fileInput.addEventListener("change", function (event) {
+                let file = event.target.files[0];
+                if (file) {
+                    let reader = new FileReader();
+                    reader.onload = function (e) {
+                        imagePreview.src = e.target.result;
+                        imagePreview.classList.remove("d-none");
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    imagePreview.src = "#";
+                    imagePreview.classList.add("d-none");
+                }
+            });
+        });
+    </script>
+{% endblock %}

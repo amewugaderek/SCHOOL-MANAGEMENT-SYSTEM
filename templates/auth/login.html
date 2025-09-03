@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+{% load static %}
+<head>
+  <meta charset="utf-8">
+  {% comment %} {% include "head.html" %} {% endcomment %}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="shortcut icon" type="image/png" href="{% static 'assets/images/logos/favicon.png' %}" />
+  <link rel="stylesheet" href="{% static 'assets/css/styles.min.css' %}" />
+  <!-- Font Awesome for better icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .school-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      position: relative;
+      min-height: 100vh;
+    }
+    .school-bg::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('{% static "assets/images/school-pattern.svg" %}') repeat;
+      opacity: 0.1;
+    }
+    .login-card {
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      border: none;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.95);
+    }
+    .logo-img img {
+      height: 90px;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+    }
+    .input-icon {
+      color: #667eea;
+      font-size: 18px;
+    }
+    .btn-login {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+    .btn-login::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+    .btn-login:hover::before {
+      left: 100%;
+    }
+    .welcome-text {
+      color: #667eea;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .form-control {
+      border: 2px solid #e9ecef;
+      transition: all 0.3s;
+      font-size: 16px;
+    }
+    .form-control:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+      transform: translateY(-1px);
+    }
+    .input-group-text {
+      border: 2px solid #e9ecef;
+      border-right: none;
+      transition: all 0.3s;
+    }
+    .form-control:focus + .input-group-text,
+    .input-group .form-control:focus ~ .input-group-text {
+      border-color: #667eea;
+    }
+    .school-info {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin-top: 2rem;
+      backdrop-filter: blur(5px);
+    }
+    .feature-icon {
+      color: #667eea;
+      font-size: 24px;
+      margin-bottom: 0.5rem;
+    }
+    .floating-elements {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .floating-elements::before,
+    .floating-elements::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      animation: float 6s ease-in-out infinite;
+    }
+    .floating-elements::before {
+      width: 80px;
+      height: 80px;
+      top: 10%;
+      left: 10%;
+      animation-delay: -2s;
+    }
+    .floating-elements::after {
+      width: 60px;
+      height: 60px;
+      top: 70%;
+      right: 10%;
+      animation-delay: -4s;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+    }
+    .form-label {
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 0.5rem;
+    }
+    .copyright {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 1rem;
+      backdrop-filter: blur(5px);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Body Wrapper -->
+  <div class="page-wrapper school-bg" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
+    data-sidebar-position="fixed" data-header-position="fixed">
+    <div class="floating-elements"></div>
+    <div class="position-relative overflow-hidden min-vh-100 d-flex align-items-center justify-content-center">
+      <div class="d-flex align-items-center justify-content-center w-100">
+        <div class="row justify-content-center w-100">
+          <div class="col-md-8 col-lg-6 col-xxl-4">
+            <div class="card mb-0 login-card">
+              <div class="card-body p-5">
+                <a href="#" class="text-nowrap logo-img text-center d-block py-3 w-100">
+                  <img src="{% static 'logo.png' %}" alt="School Management System Logo">
+                </a>
+                <h4 class="text-center welcome-text">
+                  <i class="fas fa-graduation-cap me-2"></i>
+                  Welcome to EduTrack Academy
+                </h4>
+                <p class="text-center text-muted mb-4">Your comprehensive school management solution</p>
+                
+                {% if messages %}
+                  {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                      <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-times-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %} me-2"></i>
+                      {{ message }}
+                      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                  {% endfor %}
+                {% endif %}
+                
+                <form action="{% url 'authentication:login' %}" method="post" class="mt-3">
+                  {% csrf_token %}
+                  <div class="mb-4">
+                    <label for="username" class="form-label">
+                      <i class="fas fa-user me-1"></i> Email Address or Username
+                    </label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light">
+                        <i class="fas fa-envelope input-icon"></i>
+                      </span>
+                      <input type="text" class="form-control" id="username" name="username" placeholder="Enter your email or username" required>
+                    </div>
+                  </div>
+                  
+                  <div class="mb-4">
+                    <label for="password" class="form-label">
+                      <i class="fas fa-lock me-1"></i> Password
+                    </label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light">
+                        <i class="fas fa-key input-icon"></i>
+                      </span>
+                      <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+                      <span class="input-group-text bg-light" style="cursor: pointer;" onclick="togglePassword()">
+                        <i class="fas fa-eye" id="togglePasswordIcon"></i>
+                      </span>
+                    </div>
+                  </div>
+                  
+                 
+                  
+                  <div class="d-flex align-items-center justify-content-between mb-4">
+                    
+                    <a href="#" class="text-primary fw-bold ms-6 text-decoration-none">
+                      Forgot Password?
+                    </a>
+                  </div>
+                  
+                  <button type="submit" class="btn btn-login w-100 text-white py-3 fs-4 mb-4 rounded-2">
+                    <i class="fas fa-sign-in-alt me-2"></i> Sign In to Dashboard
+                  </button>
+                </form>
+                
+                <div class="text-center">
+                  <small class="text-muted">
+                    New to our system? Contact your school administrator for access.
+                  </small>
+                </div>
+              </div>
+            </div>
+            
+            <!-- School Features Info -->
+            <div class="school-info text-center">
+              <div class="row">
+                <div class="col-4">
+                  <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                  </div>
+                  <small class="text-muted">Student Progress</small>
+                </div>
+                <div class="col-4">
+                  <div class="feature-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                  </div>
+                  <small class="text-muted">Class Scheduling</small>
+                </div>
+                <div class="col-4">
+                  <div class="feature-icon">
+                    <i class="fas fa-comments"></i>
+                  </div>
+                  <small class="text-muted">Communication</small>
+                </div>
+              </div>
+            </div>
+            
+            <div class="text-center mt-3">
+              <div class="copyright">
+                <p class="text-white mb-0">
+                  <i class="fas fa-shield-alt me-1"></i>
+                  © 2024 EduManage School Management System. All rights reserved.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="{% static 'assets/libs/jquery/dist/jquery.min.js' %}"></script>
+  <script src="{% static 'assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js' %}"></script>
+  
+  <script>
+    function togglePassword() {
+      const passwordField = document.getElementById('password');
+      const toggleIcon = document.getElementById('togglePasswordIcon');
+      
+      if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        toggleIcon.classList.remove('fa-eye');
+        toggleIcon.classList.add('fa-eye-slash');
+      } else {
+        passwordField.type = 'password';
+        toggleIcon.classList.remove('fa-eye-slash');
+        toggleIcon.classList.add('fa-eye');
+      }
+    }
+
+    // Add some interactive feedback
+    document.addEventListener('DOMContentLoaded', function() {
+      const inputs = document.querySelectorAll('.form-control');
+      inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+          this.parentElement.style.transform = 'scale(1.02)';
+        });
+        
+        input.addEventListener('blur', function() {
+          this.parentElement.style.transform = 'scale(1)';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

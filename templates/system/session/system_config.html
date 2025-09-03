@@ -1,0 +1,34 @@
+<!-- templates/config/system_config.html -->
+{% extends "layout/base.html" %}
+
+{% block content %}
+<h2>System Configuration</h2>
+<form method="post">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label">Current Academic Session</label>
+    <select name="current_session" class="form-select">
+      {% for session in sessions %}
+      <option value="{{ session.pk }}"
+        {% if session == form.current_session.value %}selected{% endif %}>
+        {{ session.name }} ({{ session.start_date|date:"Y" }})
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Current Term</label>
+    <select name="current_term" class="form-select">
+      {% for term in terms %}
+      <option value="{{ term.pk }}"
+        {% if term == form.current_term.value %}selected{% endif %}>
+        {{ term.name }} - {{ term.session.name }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Save Configuration</button>
+</form>
+{% endblock %}

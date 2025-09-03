@@ -1,0 +1,781 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if school %}{{ school.name }} - School Information{% else %}School Information{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --dark-gradient: linear-gradient(135deg, #434343 0%, #000000 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-medium: 0 15px 35px rgba(0, 0, 0, 0.15);
+            --shadow-strong: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .hero-banner {
+            position: relative;
+            height: 500px;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: var(--shadow-strong);
+            margin-bottom: 2rem;
+        }
+
+        .hero-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.6));
+            z-index: 1;
+        }
+
+        .hero-banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.7);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: slideInDown 1s ease-out;
+        }
+
+        .hero-content p {
+            font-size: 1.3rem;
+            font-weight: 300;
+            margin-bottom: 2rem;
+            animation: slideInUp 1s ease-out 0.3s both;
+        }
+
+        .hero-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1.5rem;
+            animation: zoomIn 1s ease-out 0.6s both;
+        }
+
+        .info-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .card-header {
+            background: transparent;
+            border: none;
+            padding: 0;
+        }
+
+        .card-header .btn {
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            padding: 1.5rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            width: 100%;
+            text-align: left;
+            border-radius: 0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .card-header .btn:hover::before {
+            left: 100%;
+        }
+
+        .card-header .btn.contact { background: var(--info-gradient); }
+        .card-header .btn.social { background: var(--warning-gradient); color: #333; }
+        .card-header .btn.academic { background: var(--dark-gradient); }
+
+        .card-body {
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 12px;
+            transition: background 0.3s ease;
+        }
+
+        .info-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .info-item strong {
+            color: #667eea;
+            min-width: 140px;
+            font-weight: 600;
+        }
+
+        .info-item i {
+            margin-right: 0.5rem;
+            color: #667eea;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .badge-active {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .badge-inactive {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+        }
+
+        .mission-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mission-section::before {
+            content: '"';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            font-size: 6rem;
+            opacity: 0.2;
+            font-family: serif;
+        }
+
+        #map {
+            height: 350px;
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: var(--shadow-soft);
+            margin-top: 1rem;
+        }
+
+        .social-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .social-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            border: none;
+            color: white;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .social-btn:hover::before {
+            left: 100%;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .social-btn.facebook { background: linear-gradient(135deg, #3b5998, #4c70ba); }
+        .social-btn.twitter { background: linear-gradient(135deg, #1da1f2, #0d8bd9); }
+        .social-btn.instagram { background: linear-gradient(135deg, #e4405f, #f09433); }
+        .social-btn.linkedin { background: linear-gradient(135deg, #0077b5, #0099e5); }
+
+        .academic-terms {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .term-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-left: 4px solid #667eea;
+            transition: transform 0.3s ease;
+        }
+
+        .term-card:hover {
+            transform: translateX(10px);
+        }
+
+        .term-name {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .term-dates {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .error-card {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(238, 90, 90, 0.1));
+            border: 1px solid rgba(255, 107, 107, 0.2);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            padding: 3rem;
+            margin: 2rem 0;
+        }
+
+        .error-icon {
+            font-size: 4rem;
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        .floating-action {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .floating-action:hover {
+            transform: scale(1.1);
+            color: white;
+        }
+
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translateY(-100px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(100px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.3); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @media (max-width: 768px) {
+            .hero-content h1 { font-size: 2.5rem; }
+            .hero-content p { font-size: 1.1rem; }
+            .hero-logo { width: 100px; height: 100px; }
+            .card-body { padding: 1.5rem; }
+            .social-buttons { justify-content: stretch; }
+            .social-btn { flex: 1; text-align: center; }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <section class="content py-4">
+        <div class="container-fluid">
+            {% if school %}
+                <!-- Hero Banner -->
+                <div class="hero-banner">
+                    {% if school.school_banner %}
+                        <img src="{{ school.school_banner.url }}" alt="{{ school.name }} Banner">
+                    {% else %}
+                        <img src="{% static 'images/default_banner.jpg' %}" alt="Default Banner">
+                    {% endif %}
+                    <div class="hero-overlay">
+                        <div class="hero-content text-white">
+                            {% if school.logo %}
+                                <img src="{{ school.logo.url }}" alt="{{ school.name }} Logo" class="hero-logo">
+                            {% endif %}
+                            <h1>{{ school.name }}</h1>
+                            <p>{{ school.motto|default:"Inspiring Excellence Through Education" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <!-- General Information Card -->
+                        <div class="info-card">
+                            <div class="card-header">
+                                <button class="btn" type="button" data-bs-toggle="collapse" data-bs-target="#generalInfo" aria-expanded="true">
+                                    <i class="mdi mdi-school me-3"></i> General Information
+                                    <i class="mdi mdi-chevron-down float-end"></i>
+                                </button>
+                            </div>
+                            <div id="generalInfo" class="collapse show">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="info-item">
+                                                <i class="mdi mdi-account-school"></i>
+                                                <strong>School Name:</strong>
+                                                <span class="ms-2">{{ school.name }}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <i class="mdi mdi-shape"></i>
+                                                <strong>School Type:</strong>
+                                                <span class="ms-2">{{ school.get_school_type_display }}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <i class="mdi mdi-numeric"></i>
+                                                <strong>School Code:</strong>
+                                                <span class="ms-2">{{ school.school_code|default:"Not Set" }}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <i class="mdi mdi-calendar-star"></i>
+                                                <strong>Established:</strong>
+                                                <span class="ms-2">{{ school.established_year|default:"Not Set" }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="info-item">
+                                                <i class="mdi mdi-map-marker"></i>
+                                                <strong>Address:</strong>
+                                                <span class="ms-2">{{ school.address }}{% if school.city %}, {{ school.city }}{% endif %}{% if school.state %}, {{ school.state }}{% endif %}{% if school.country %}, {{ school.country }}{% endif %}{% if school.postal_code %} {{ school.postal_code }}{% endif %}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <i class="mdi mdi-account-group"></i>
+                                                <strong>Capacity:</strong>
+                                                <span class="ms-2">{{ school.student_capacity|default:"Not Set" }}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <i class="mdi mdi-clock-outline"></i>
+                                                <strong>School Hours:</strong>
+                                                <span class="ms-2">{{ school.school_hours|default:"Not Set" }}</span>
+                                            </div>
+                                            {% if config %}
+                                                <div class="info-item">
+                                                    <i class="mdi mdi-check-circle"></i>
+                                                    <strong>Status:</strong>
+                                                    <span class="ms-2 status-badge {% if config.is_active %}badge-active{% else %}badge-inactive{% endif %}">
+                                                        {{ config.is_active|yesno:"Active,Inactive" }}
+                                                    </span>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    {% if school.mission_statement %}
+                                        <div class="mission-section">
+                                            <h5><i class="mdi mdi-target me-2"></i>Mission Statement</h5>
+                                            <p class="mb-0">{{ school.mission_statement }}</p>
+                                        </div>
+                                    {% endif %}
+
+                                    {% if school.latitude and school.longitude %}
+                                        <div class="mt-4">
+                                            <h5><i class="mdi mdi-map me-2"></i>Location</h5>
+                                            <div id="map"></div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contact Information Card -->
+                        <div class="info-card">
+                            <div class="card-header">
+                                <button class="btn contact" type="button" data-bs-toggle="collapse" data-bs-target="#contactInfo">
+                                    <i class="mdi mdi-phone me-3"></i> Contact Information
+                                    <i class="mdi mdi-chevron-down float-end"></i>
+                                </button>
+                            </div>
+                            <div id="contactInfo" class="collapse">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="info-item">
+                                                <i class="mdi mdi-email"></i>
+                                                <strong>Primary Email:</strong>
+                                                <a href="mailto:{{ school.email }}" class="ms-2">{{ school.email }}</a>
+                                            </div>
+                                            {% if school.secondary_email %}
+                                                <div class="info-item">
+                                                    <i class="mdi mdi-email-outline"></i>
+                                                    <strong>Secondary Email:</strong>
+                                                    <a href="mailto:{{ school.secondary_email }}" class="ms-2">{{ school.secondary_email }}</a>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="info-item">
+                                                <i class="mdi mdi-cellphone"></i>
+                                                <strong>Mobile:</strong>
+                                                <span class="ms-2">{{ school.mobile|default:"Not Set" }}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <i class="mdi mdi-phone-classic"></i>
+                                                <strong>Landline:</strong>
+                                                <span class="ms-2">{{ school.landline|default:"Not Set" }}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <i class="mdi mdi-web"></i>
+                                                <strong>Website:</strong>
+                                                {% if school.website %}
+                                                    <a href="{{ school.website }}" target="_blank" class="ms-2">{{ school.website }}</a>
+                                                {% else %}
+                                                    <span class="ms-2">Not Set</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Social Media Card -->
+                        <div class="info-card">
+                            <div class="card-header">
+                                <button class="btn social" type="button" data-bs-toggle="collapse" data-bs-target="#socialMedia">
+                                    <i class="mdi mdi-share me-3"></i> Social Media & Online Presence
+                                    <i class="mdi mdi-chevron-down float-end"></i>
+                                </button>
+                            </div>
+                            <div id="socialMedia" class="collapse">
+                                <div class="card-body">
+                                    <div class="social-buttons">
+                                        {% if school.facebook %}
+                                            <a href="{{ school.facebook }}" target="_blank" class="social-btn facebook">
+                                                <i class="mdi mdi-facebook me-2"></i> Facebook
+                                            </a>
+                                        {% endif %}
+                                        {% if school.twitter %}
+                                            <a href="{{ school.twitter }}" target="_blank" class="social-btn twitter">
+                                                <i class="mdi mdi-twitter me-2"></i> Twitter
+                                            </a>
+                                        {% endif %}
+                                        {% if school.instagram %}
+                                            <a href="{{ school.instagram }}" target="_blank" class="social-btn instagram">
+                                                <i class="mdi mdi-instagram me-2"></i> Instagram
+                                            </a>
+                                        {% endif %}
+                                        {% if school.linkedin %}
+                                            <a href="{{ school.linkedin }}" target="_blank" class="social-btn linkedin">
+                                                <i class="mdi mdi-linkedin me-2"></i> LinkedIn
+                                            </a>
+                                        {% endif %}
+                                        {% if not school.facebook and not school.twitter and not school.instagram and not school.linkedin %}
+                                            <div class="text-center text-muted">
+                                                <i class="mdi mdi-social-media mdi-48px mb-3"></i>
+                                                <p>No social media links available</p>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Academic Calendar Card -->
+                        <div class="info-card">
+                            <div class="card-header">
+                                <button class="btn academic" type="button" data-bs-toggle="collapse" data-bs-target="#academicCalendar">
+                                    <i class="mdi mdi-calendar me-3"></i> Academic Calendar
+                                    <i class="mdi mdi-chevron-down float-end"></i>
+                                </button>
+                            </div>
+                            <div id="academicCalendar" class="collapse">
+                                <div class="card-body">
+                                    {% if config and config.current_session %}
+                                        <div class="row mb-4">
+                                            <div class="col-md-6">
+                                                <div class="info-item">
+                                                    <i class="mdi mdi-calendar-today"></i>
+                                                    <strong>Current Session:</strong>
+                                                    <span class="ms-2">{{ config.current_session.name|default:"Not Set" }}</span>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="info-item">
+                                                    <i class="mdi mdi-calendar-clock"></i>
+                                                    <strong>Current Term:</strong>
+                                                    <span class="ms-2">{{ config.current_term.name|default:"Not Set" }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {% if academic_terms %}
+                                            <h5><i class="mdi mdi-calendar-multiple me-2"></i>Academic Terms</h5>
+                                            <div class="academic-terms">
+                                                {% for term in academic_terms %}
+                                                    <div class="term-card">
+                                                        <div class="term-name">
+                                                            <i class="mdi mdi-calendar-range me-2"></i>{{ term.name }}
+                                                        </div>
+                                                        <div class="term-dates">
+                                                            {{ term.start_date|date:"F j, Y" }} - {{ term.end_date|date:"F j, Y" }}
+                                                        </div>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        {% else %}
+                                            <div class="text-center text-muted">
+                                                <i class="mdi mdi-calendar-remove mdi-48px mb-3"></i>
+                                                <p>No academic terms defined for the current session</p>
+                                            </div>
+                                        {% endif %}
+                                    {% else %}
+                                        <div class="text-center text-muted">
+                                            <i class="mdi mdi-calendar-alert mdi-48px mb-3"></i>
+                                            <p>No academic session configured</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if request.user.is_staff %}
+                    <a href="{% url 'admin:school_schoolinformation_change' school.id %}" class="floating-action" title="Edit School Information">
+                        <i class="mdi mdi-pencil mdi-24px"></i>
+                    </a>
+                {% endif %}
+
+            {% else %}
+                <!-- Error State -->
+                <div class="error-card">
+                    <div class="error-icon">
+                        <i class="mdi mdi-school-outline"></i>
+                    </div>
+                    <h3>No School Information Available</h3>
+                    <p class="text-muted mb-4">School details need to be configured to display information here.</p>
+                    {% if request.user.is_staff %}
+                        <a href="{% url 'admin:school_schoolinformation_add' %}" class="btn btn-lg" style="background: var(--primary-gradient); color: white; border-radius: 25px; padding: 1rem 2rem;">
+                            <i class="mdi mdi-plus me-2"></i> Configure School Information
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
+
+{% block extr_js %}
+    {% if school and school.latitude and school.longitude %}
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Initialize map
+                var map = L.map('map').setView([{{ school.latitude }}, {{ school.longitude }}], 15);
+                
+                // Add tile layer with custom styling
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                }).addTo(map);
+                
+                // Custom marker icon
+                var customIcon = L.divIcon({
+                    html: '<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.3);"></div>',
+                    className: 'custom-marker',
+                    iconSize: [30, 30],
+                    iconAnchor: [15, 15]
+                });
+                
+                // Add marker with custom popup
+                L.marker([{{ school.latitude }}, {{ school.longitude }}], {icon: customIcon})
+                    .addTo(map)
+                    .bindPopup(`
+                        <div style="text-align: center; padding: 10px;">
+                            <strong style="color: #667eea;">{{ school.name|escapejs }}</strong><br>
+                            <small class="text-muted">{{ school.address|escapejs }}</small>
+                        </div>
+                    `)
+                    .openPopup();
+
+                // Add smooth collapse animations
+                const accordionButtons = document.querySelectorAll('[data-bs-toggle="collapse"]');
+                accordionButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        const icon = this.querySelector('.mdi-chevron-down');
+                        icon.style.transform = icon.style.transform === 'rotate(180deg)' ? 'rotate(0deg)' : 'rotate(180deg)';
+                        icon.style.transition = 'transform 0.3s ease';
+                    });
+                });
+
+                // Add scroll animations
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: '0px 0px -50px 0px'
+                };
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                        }
+                    });
+                }, observerOptions);
+
+                document.querySelectorAll('.info-card').forEach(card => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(30px)';
+                    card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                    observer.observe(card);
+                });
+            });
+        </script>
+    {% endif %}
+
+    <script>
+        // Add smooth scrolling for anchor links
+        document.addEventListener('DOMContentLoaded', function() {
+            // Enhance collapse behavior
+            const collapseElements = document.querySelectorAll('.collapse');
+            collapseElements.forEach(collapse => {
+                collapse.addEventListener('show.bs.collapse', function() {
+                    this.style.transition = 'height 0.35s ease';
+                });
+                collapse.addEventListener('hide.bs.collapse', function() {
+                    this.style.transition = 'height 0.35s ease';
+                });
+            });
+
+            // Add click ripple effect to buttons
+            const buttons = document.querySelectorAll('.btn, .social-btn');
+            buttons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.cssText = `
+                        position: absolute;
+                        width: ${size}px;
+                        height: ${size}px;
+                        left: ${x}px;
+                        top: ${y}px;
+                        background: rgba(255, 255, 255, 0.3);
+                        border-radius: 50%;
+                        transform: scale(0);
+                        animation: ripple 0.6s linear;
+                        pointer-events: none;
+                    `;
+                    
+                    this.style.position = 'relative';
+                    this.style.overflow = 'hidden';
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => ripple.remove(), 600);
+                });
+            });
+
+            // Add CSS for ripple animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes ripple {
+                    to {
+                        transform: scale(4);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+{% endblock %}

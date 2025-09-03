@@ -1,0 +1,120 @@
+{% extends 'website/layout/base.html' %}
+{% load static %}
+
+{% block title %}Admission  - {{ school.name }}{% endblock %}
+
+{% block content %}
+    <div class="content-container">
+
+        <!-- /loader_form -->
+
+        <!-- About Page Header -->
+        <div class="container-fluid py-5" style="background-color: #f8f9fa;">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-12 text-center">
+                        <h1 class="display-4 fw-bold mb-3" style="color: var(--primary-color);">
+                            <i class="fas fa-school me-2"></i>About {{ school.name | default:"School Management System" }}
+                        </h1>
+                        <p class="lead mb-0" style="color: #555;">
+                            Discover our mission, values, and commitment to excellence in education.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Content Section -->
+        <div class="container py-5">
+            <!-- Our Mission -->
+            <div class="row mb-5">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <h2 class="fw-bold mb-3" style="color: var(--primary-color);"><i class="fas fa-bullseye me-2"></i>Our Mission</h2>
+                    <p style="font-size: 1rem; color: #555; line-height: 1.6;">
+                        At {{ school.name | default:"School Management System" }}, our mission is to provide a nurturing and inclusive environment that fosters academic excellence, personal growth, and lifelong learning. We strive to empower every student to reach their full potential through innovative teaching and a supportive community.
+                    </p>
+                </div>
+                <div class="col-lg-6">
+                    <img src="{% static 'about/mission.jpg' %}" alt="Our Mission" class="img-fluid rounded shadow-sm" style="max-height: 300px; object-fit: cover;">
+                </div>
+            </div>
+
+            <!-- Our Values -->
+            <div class="row mb-5">
+                <div class="col-lg-12">
+                    <h2 class="fw-bold mb-4 text-center" style="color: var(--primary-color);"><i class="fas fa-heart me-2"></i>Our Core Values</h2>
+                    <div class="row">
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 border-0 shadow-sm text-center">
+                                <div class="card-body">
+                                    <i class="fas fa-graduation-cap fa-2x mb-3" style="color: var(--primary-color);"></i>
+                                    <h5 class="fw-bold">Excellence</h5>
+                                    <p style="color: #555;">We pursue the highest standards in education and personal development.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 border-0 shadow-sm text-center">
+                                <div class="card-body">
+                                    <i class="fas fa-users fa-2x mb-3" style="color: var(--primary-color);"></i>
+                                    <h5 class="fw-bold">Community</h5>
+                                    <p style="color: #555;">We foster a sense of belonging and collaboration among students, staff, and families.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 border-0 shadow-sm text-center">
+                                <div class="card-body">
+                                    <i class="fas fa-lightbulb fa-2x mb-3" style="color: var(--primary-color);"></i>
+                                    <h5 class="fw-bold">Innovation</h5>
+                                    <p style="color: #555;">We embrace new ideas and technologies to enhance learning experiences.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Our History -->
+            <div class="row mb-5">
+                <div class="col-lg-6 order-lg-2 mb-4 mb-lg-0">
+                    <h2 class="fw-bold mb-3" style="color: var(--primary-color);"><i class="fas fa-history me-2"></i>Our History</h2>
+                    <p style="font-size: 1rem; color: #555; line-height: 1.6;">
+                        Founded in {{ school.founded_year | default:"2000" }}, {{ school.name | default:"School Management System" }} has grown from a small institution to a leading educational community. Over the years, we have remained committed to providing quality education, adapting to the evolving needs of our students and society.
+                    </p>
+                </div>
+                <div class="col-lg-6 order-lg-1">
+                    <img src="{% static 'about/history.jpg' %}" alt="Our History" class="img-fluid rounded shadow-sm" style="max-height: 300px; object-fit: cover;">
+                </div>
+            </div>
+
+            <!-- Call to Action -->
+            <div class="row justify-content-center">
+                <div class="col-lg-6 text-center">
+                    <h3 class="fw-bold mb-4" style="color: var(--primary-color);">Join Our Community</h3>
+                    <p style="font-size: 1rem; color: #555; line-height: 1.6;">
+                        Ready to be part of our vibrant school? Explore our admissions process or contact us to learn more.
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'school:admission-apply' %}" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i>Apply Now
+                        </a>
+                        <a href="#" class="btn btn-outline-primary">
+                            <i class="fas fa-envelope me-2"></i>Contact Us
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+
+</script>
+{% endblock %}

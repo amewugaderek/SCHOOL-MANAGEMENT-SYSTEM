@@ -1,0 +1,211 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block content %}
+    <div class="min-vh-100 p-4">
+        <div class="container-fluid">
+            <!-- Header -->
+            <div class="mb-5">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <a href="/" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Back to Dashboard
+                    </a>
+                </div>
+                <h1 class="fw-bold text-dark">Grade Entry</h1>
+                <p class="text-muted mt-1">Record student grades and assessments</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Grade Entry Form -->
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-1">Enter Grade</h5>
+                            <p class="card-subtitle text-muted">Select course, student, and enter grade details</p>
+                        </div>
+                        <div class="card-body">
+                            <form method="post"
+                                  action="{% url 'records:grade-submit' %}">                                   {% csrf_token %}
+                                <!-- Course Selection -->
+                                <div class="mb-3">
+                                    <label class="form-label">Course *</label>
+                                    <select class="form-select" name="course" required id="courseSelect">
+                                        <option value="">Select a course</option>
+                                        {% for course in courses %}
+                                            <option value="{{ course.id }}"
+                                                    {% if course.id|stringformat:"s" == selected_course|stringformat:"s" %}selected{% endif %}>
+                                                {{ course.subject.name }} ({{ course.subject.code|default:"No code" }})
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <!-- Student Selection -->
+                                <div class="mb-3">
+                                    <label class="form-label">Student *</label>
+                                    <select class="form-select" name="student" required>
+                                        <option value="">Select a student</option>
+                                        {% for student in students %}
+                                            <option value="{{ student.id }}"
+                                                    {% if student.id == selected_student %}selected{% endif %}>
+                                                {{ student.full_name }} ({{ student.student_id|default:'No Id' }})
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <!-- Grade Type -->
+                                <div class="mb-3">
+                                    <label class="form-label">Grade Type *</label>
+                                    <select class="form-select" name="grade_type" id="gradeTypeSelect" required>
+                                        <option value="">Select grade type</option>
+                                        {% for type in default_grade_types %}
+                                            <option value="{{ type.id }}"
+                                                    {% if type.id|stringformat:"s" == grade_type|stringformat:"s" %}selected{% endif %}>{{ type.name }}</option>
+                                        {% endfor %}
+                                        <option value="custom" {% if grade_type == 'custom' %}selected{% endif %}>Custom
+                                            Type...
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- Custom Grade Type -->
+                                <div class="mb-3" id="customGradeTypeDiv"
+                                     style="display: {% if grade_type == 'custom' %}block{% else %}none{% endif %};">
+                                    <label class="form-label">Custom Grade Type</label>
+                                    <input type="text" class="form-control" name="custom_grade_type"
+                                           value="{{ custom_grade_type }}" placeholder="Enter custom grade type">
+                                </div>
+
+                                <!-- Score Input -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Score *</label>
+                                        <input type="number" class="form-control" name="score"
+                                               value="{{ score }}" placeholder="Enter score" min="0"
+                                               {% if max_score %}max="{{ max_score }}"{% endif %} required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Max Score</label>
+                                        <input type="number" class="form-control" name="max_score"
+                                               value="{{ max_score }}" placeholder="Max possible score" min="1">
+                                    </div>
+                                </div>
+
+                                <!-- Comments -->
+                                <div class="mb-4">
+                                    <label class="form-label">Comments (Optional)</label>
+                                    <textarea class="form-control" name="comments" rows="3"
+                                              placeholder="Add any comments about this grade...">{{ comments }}</textarea>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-save me-2"></i>
+                                    Save Grade
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grade Summary -->
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-1">Grade Summary</h5>
+                            <p class="card-subtitle text-muted">Current grade breakdown</p>
+                        </div>
+                        <div class="card-body">
+                            {% if score and max_score %}
+                                <div class="d-flex flex-column gap-3">
+                                    <div class="text-center">
+                                        <div class="fs-1 fw-bold text-primary">
+                                            {% widthratio score max_score 100 %}%
+                                        </div>
+                                        <p class="text-muted small">
+                                            {{ score }} out of {{ max_score }} points
+                                        </p>
+                                    </div>
+
+                                    <div class="d-flex flex-column gap-2">
+                                        <div class="d-flex justify-content-between small">
+                                            <span>Letter Grade:</span>
+                                            <span class="badge bg-light text-dark">
+                                            {% comment %} {% with percentage=score|div:max_score|mul:100 %}
+                                                {% if percentage >= 90 %}A
+                                                {% elif percentage >= 80 %}B
+                                                {% elif percentage >= 70 %}C
+                                                {% elif percentage >= 60 %}D
+                                                {% else %}F
+                                                {% endif %} {% endcomment %}
+                                            {% comment %} {% endwith %} {% endcomment %}
+                                        </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <p class="text-muted small text-center py-4">Enter a score to see grade summary</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Quick Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex flex-column gap-2">
+                                <a href="#" class="btn btn-outline-secondary text-start">
+                                    <i class="bi bi-plus me-2"></i>
+                                    Add Custom Grade Type
+                                </a>
+                                <a href="{% url 'records:grade-bulk-entry' %}"
+                                   class="btn btn-outline-secondary text-start">
+                                    Bulk Grade Entry
+                                </a>
+                                <a href="{% url 'records:grade-history' %}"
+                                   class="btn btn-outline-secondary text-start">
+                                    View Grade History
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+{% endblock %}
+{% block extra_js %}
+    <script>
+        // Course selection change handler
+        document.querySelector('select[name="course"]').addEventListener('change', function () {
+            const courseId = this.value;
+            if (courseId) {
+                // Get all current URL parameters
+                const url = new URL(window.location.href);
+
+                // Update only the course parameter
+                url.searchParams.set('course', courseId);
+
+                // Remove other grade-related parameters
+                ['student', 'grade_type', 'score', 'max_score', 'comments'].forEach(param => {
+                    url.searchParams.delete(param);
+                });
+
+                window.location.href = url.toString();
+            }
+        });
+
+        // Show/hide custom grade type field
+        document.getElementById('gradeTypeSelect').addEventListener('change', function () {
+            const customDiv = document.getElementById('customGradeTypeDiv');
+            customDiv.style.display = this.value === 'custom' ? 'block' : 'none';
+        });
+    </script>
+
+{% endblock %}

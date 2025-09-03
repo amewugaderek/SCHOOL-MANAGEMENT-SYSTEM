@@ -1,0 +1,245 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}{{ staff_profile.user.get_full_name }} - Staff Profile - GNASS CMS{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="card-title mb-1">My Profile</h4>
+                
+            <div>
+                <a href="{% url 'staff:edit' staff_profile.user.id %}" class="btn btn-sm btn-primary">
+                    <i class="ti ti-edit me-1"></i> Edit Profile
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <!-- Left Column - Profile Card -->
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body text-center">
+                            <div class="mb-3">
+                                
+                            </div>
+                            
+                            <h4 class="mb-1">
+                                {% if staff_profile.title %}{{ staff_profile.get_title_display }} {% endif %}{{ staff_profile.user.get_full_name }}
+                                {% if staff_profile.suffix %}{{ staff_profile.suffix }}{% endif %}
+                            </h4>
+                            
+                            <p class="text-muted mb-2">
+                                <span class="badge 
+                                    {% if staff_profile.role == 'PASTOR' %}bg-primary
+                                    {% elif staff_profile.role == 'ADMIN' %}bg-success
+                                    {% elif staff_profile.role == 'STAFF' %}bg-info
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ staff_profile.get_role_display }}
+                                </span>
+                            </p>
+                            
+                            <div class="d-flex justify-content-center gap-2 mb-3">
+                                <span class="badge {% if staff_profile.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {% if staff_profile.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                                <span class="badge bg-primary">
+                                    Since {{ staff_profile.user.date_joined|date:"M Y" }}
+                                </span>
+                            </div>
+                            
+                            <hr class="my-3">
+                            
+                            <div class="text-start">
+                                <h6 class="mb-2">Contact Information</h6>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="ti ti-mail me-2"></i>
+                                        <a href="mailto:{{ staff_profile.user.email }}">{{ staff_profile.user.email }}</a>
+                                    </li>
+                                    {% if staff_profile.phone %}
+                                    <li class="mb-2">
+                                        <i class="ti ti-phone me-2"></i>
+                                        <a href="tel:{{ staff_profile.phone }}">{{ staff_profile.phone }}</a>
+                                    </li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Role Flags -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="ti ti-badge me-2"></i> Role Attributes
+                            </h5>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if staff_profile.is_president %}
+                                <span class="badge bg-danger">President</span>
+                                {% endif %}
+                                {% if staff_profile.is_finance %}
+                                <span class="badge bg-warning text-dark">Finance Officer</span>
+                                {% endif %}
+                                {% if staff_profile.is_treasurer %}
+                                <span class="badge bg-purple">Treasurer</span>
+                                {% endif %}
+                                {% if staff_profile.is_secretary %}
+                                <span class="badge bg-info">Secretary</span>
+                                {% endif %}
+                                {% if staff_profile.is_leadership %}
+                                <span class="badge bg-dark">Leadership</span>
+                                {% endif %}
+                                {% if staff_profile.is_financial_role %}
+                                <span class="badge bg-success">Financial Role</span>
+                                {% endif %}
+                                {% if staff_profile.force_password_change %}
+                                <span class="badge bg-danger">Password Change Required</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column - Detailed Information -->
+                <div class="col-md-8">
+                    <!-- Personal Information -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="ti ti-user me-2"></i> Personal Information
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Full Name</label>
+                                    <p class="mb-0">
+                                        {{ staff_profile.user.get_full_name }}
+                                        {% if staff_profile.middle_name %}({{ staff_profile.middle_name }}){% endif %}
+                                    </p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Title</label>
+                                    <p class="mb-0">
+                                        {% if staff_profile.title %}
+                                            {{ staff_profile.get_title_display }}
+                                        {% else %}
+                                            Not specified
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Suffix</label>
+                                    <p class="mb-0">
+                                        {% if staff_profile.suffix %}
+                                            {{ staff_profile.suffix }}
+                                        {% else %}
+                                            None
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Account Information -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="ti ti-lock me-2"></i> Account Information
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Username</label>
+                                    <p class="mb-0">{{ staff_profile.user.username }}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Status</label>
+                                    <p class="mb-0">
+                                        <span class="badge {% if staff_profile.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                            {% if staff_profile.is_active %}Active{% else %}Inactive{% endif %}
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Last Login</label>
+                                    <p class="mb-0">
+                                        {% if staff_profile.user.last_login %}
+                                            {{ staff_profile.user.last_login|timesince }} ago
+                                        {% else %}
+                                            Never logged in
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Member Since</label>
+                                    <p class="mb-0">{{ staff_profile.user.date_joined|date:"F j, Y" }}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Password Status</label>
+                                    <p class="mb-0">
+                                        {% if staff_profile.force_password_change %}
+                                            <span class="badge bg-danger">Change Required</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Up to date</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Role Information -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="ti ti-badge me-2"></i> Role Information
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Primary Role</label>
+                                    <p class="mb-0">
+                                        <span class="badge 
+                                            {% if staff_profile.role == 'PASTOR' %}bg-primary
+                                            {% elif staff_profile.role == 'ADMIN' %}bg-success
+                                            {% elif staff_profile.role == 'STAFF' %}bg-info
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ staff_profile.get_role_display }}
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Leadership Role</label>
+                                    <p class="mb-0">
+                                        {% if staff_profile.is_leadership %}
+                                            <span class="badge bg-dark">Yes</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">No</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Financial Role</label>
+                                    <p class="mb-0">
+                                        {% if staff_profile.is_financial_role %}
+                                            <span class="badge bg-success">Yes</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">No</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+
+{% endblock %}

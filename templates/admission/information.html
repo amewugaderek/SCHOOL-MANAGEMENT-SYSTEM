@@ -1,0 +1,162 @@
+{% extends 'website/layout/base.html' %}
+{% load static %}
+
+
+
+{% block extra_css %}
+
+
+    <!-- Modernizr -->
+{% endblock %}
+
+{% block content %}
+    <div class="content-container">
+
+        <!-- Admission Requirements Section -->
+        <div class="container py-5">
+            <div class="row mb-5">
+                <div class="col-lg-12">
+                    <div class="admission-requirements" style="background-color: #f8f9fa; padding: 30px; border-radius: 8px;">
+                        <h2 class="text-center mb-4"><i class="fas fa-info-circle me-2"></i>Admission Requirements</h2>
+                        <p class="text-center lead" style="color: #555;">
+                            Everything you need to know to apply to {{ school.name | default:"School Management System" }}.
+                        </p>
+
+                        <div class="requirements-details mt-4">
+                            <h5 style="font-weight: bold; color: #333;"><i class="fas fa-check-circle me-2"></i>Eligibility Criteria</h5>
+                            <ul style="font-size: 1rem; color: #555; line-height: 1.6;">
+                                <li>Applicants must meet age requirements for the desired grade level.</li>
+                                <li>Previous academic records (if applicable) must be submitted.</li>
+                                <li>Non-residents may require additional documentation.</li>
+                            </ul>
+                        </div>
+
+                        <div class="required-documents mt-4">
+                            <h5 style="font-weight: bold; color: #333;"><i class="fas fa-file-alt me-2"></i>Required Documents</h5>
+                            <ul style="font-size: 1rem; color: #555; line-height: 1.6;">
+                                <li>Original and copy of birth certificate</li>
+                                <li>Two recent passport-sized photographs</li>
+                                <li>Immunization records</li>
+                                <li>Previous school reports (if applicable)</li>
+                                <li>NHIS card (if applicable)</li>
+                            </ul>
+                        </div>
+
+                        <div class="application-steps mt-4">
+                            <h5 style="font-weight: bold; color: #333;"><i class="fas fa-list-ol me-2"></i>Key Application Steps</h5>
+                            <ol style="font-size: 1rem; color: #555; line-height: 1.6;">
+                                <li>Complete the online application form.</li>
+                                <li>Upload all required documents.</li>
+                                <li>Pay the application fee (if applicable).</li>
+                                <li>Schedule and attend an assessment or interview.</li>
+                                <li>Check your application status online.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call-to-Action Buttons -->
+        <div class="container py-4">
+            <div class="row justify-content-center">
+                <div class="col-md-4 mb-3">
+
+                    <a href="{% url 'school:admission-apply' %}" class="btn btn-outline-primary btn-lg w-100">
+                        <i class="fas fa-user-plus me-2"></i> New Application
+                    </a>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <a href="#" class="btn btn-outline-primary btn-lg w-100">
+                        <i class="fas fa-tasks me-2"></i>Check Progress
+                    </a>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <a href="#" class="btn btn-outline-primary btn-lg w-100">
+                        <i class="fas fa-folder-open me-2"></i>Continue Application
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Header -->
+        <div class="container-fluid py-4" style="background-color: #f8f9fa;">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-5 fw-bold mb-3" style="color: var(--primary-color);">
+                            <i class="fas fa-user-graduate me-2"></i>Admission Application
+                        </h1>
+                        <p class="lead mb-0" style="color: #555;">Complete this form to apply for admission to {{ school.name | default:"School Management System" }}</p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <a href="#" class="btn btn-outline-primary me-2">
+                            <i class="fas fa-info-circle me-1"></i> Admission Info
+                        </a>
+                        <a href="#helpModal" data-bs-toggle="modal" class="btn btn-primary">
+                            <i class="fas fa-question-circle me-1"></i> Need Help?
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Modal -->
+        <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title" id="helpModalLabel"><i class="fas fa-question-circle me-2"></i>Admission Help</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-phone-alt me-2"></i>Contact Admissions</h5>
+                                <p>Phone: {{ school.phone | default:"(123) 456-7890" }}</p>
+                                <p>Email: {{ school.email | default:"admissions@school.edu" }}</p>
+                                <p>Hours: Mon-Fri, 8am-4pm</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-file-alt me-2"></i>Required Documents</h5>
+                                <ul>
+                                    <li>Birth certificate (original + copy)</li>
+                                    <li>2 passport photographs</li>
+                                    <li>Immunization records</li>
+                                    <li>Previous school reports (if applicable)</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <hr>
+                        <h5><i class="fas fa-question me-2"></i>Frequently Asked Questions</h5>
+                        <div class="accordion" id="faqAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingOne">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseOne">
+                                        What is the application deadline?
+                                    </button>
+                                </h2>
+                                <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne">
+                                    <div class="accordion-body">
+                                        Applications are accepted year-round, but for guaranteed consideration for
+                                        the {{ current_year | default:"2025" }} academic year, please apply by {{ deadline_date | default:"June 15, 2025" }}.
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- More FAQ items can be added here -->
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+
+{% endblock %}

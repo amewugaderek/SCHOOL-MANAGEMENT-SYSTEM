@@ -1,0 +1,206 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Payment Feature Form -->
+                <div class="col-md-4 mb-4">
+                    <div class="card card-info shadow-sm">
+                        <div class="card-header bg-primary">
+                            <h5 class="card-title text-white mb-0">
+                                {% if is_editing %}Edit Payment Feature{% else %}Add Payment Feature{% endif %}
+                            </h5>
+                            {% if is_editing %}
+                                <a href="{% url 'payments:payment-feature' %}" class="btn btn-sm btn-light">
+                                    <span class="mdi mdi-close mr-1"></span> Cancel
+                                </a>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'payments:payment-feature' %}">
+                                {% csrf_token %}
+                                {% if is_editing %}
+                                    <input type="hidden" name="edit_id" value="{{ edit_payment_feature.id }}">
+                                {% endif %}
+                                <!-- Display Non-Field Errors -->
+                                {% if form.non_field_errors %}
+                                    <div class="alert alert-danger alert-dismissible fade show">
+                                        <span class="mdi mdi-alert-circle-outline mr-2"></span>
+                                        {{ form.non_field_errors }}
+                                        <button type="button" class="close" data-dismiss="alert">
+                                            <span class="mdi mdi-close"></span>
+                                        </button>
+                                    </div>
+                                {% endif %}
+
+                                {% for field in form %}
+                                    <div class="form-group mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label for="{{ field.id_for_label }}" class="form-label font-weight-bold">
+                                                {{ field.label }}
+                                            </label>
+                                            {% if field.help_text %}
+                                                <span class="badge badge-info badge-pill" data-toggle="tooltip"
+                                                      title="{{ field.help_text }}">
+                                                    <span class="mdi mdi-information-outline"></span>
+                                                </span>
+                                            {% endif %}
+                                        </div>
+
+                                        {{ field }}
+
+                                        {% if field.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                <span class="mdi mdi-alert-circle mr-1"></span>
+                                                {{ field.errors }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                                <button type="submit" class="btn btn-primary w-100">
+                                    {% if is_editing %}Update{% else %}Save{% endif %}
+                                </button>
+                                {% if is_editing %}
+                                    <a href="{% url 'payments:payment-feature' %}" class="btn btn-secondary w-100 mt-2">Cancel</a>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Feature List -->
+                <div class="col-md-8 mb-4">
+                    <div class="card shadow">
+                        <div class="card-header bg-primary py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-white">Payment Feature List</h6>
+                            <span class="badge badge-info">{{ payment_features.count }} item{{ payment_features.count|pluralize }}</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover" id="dataTable" width="100%"
+                                       cellspacing="0">
+                                    <thead class="thead-light">
+                                    <tr>
+                                        <th>Actions</th>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for feature in payment_features %}
+                                        <tr {% if is_editing and feature.id == edit_payment_feature.id %}class="table-info"{% endif %}>
+                                            <td class="text-center">
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="{% url 'payments:payment-feature' %}?edit={{ feature.id }}"
+                                                       class="btn btn-outline-primary btn-sm"
+                                                       title="Edit"
+                                                       data-toggle="tooltip">
+                                                        <span class="mdi mdi-pencil"></span>
+                                                    </a>
+                                                    <button class="btn btn-outline-danger btn-sm"
+                                                            title="Delete"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#deleteFeatureModal{{ feature.id }}">
+                                                        <span class="mdi mdi-delete"></span>
+                                                    </button>
+                                                </div>
+
+                                                <!-- Delete Confirmation Modal -->
+                                                <div class="modal fade" id="deleteFeatureModal{{ feature.id }}"
+                                                     tabindex="-1"
+                                                     aria-hidden="true">
+                                                    <div class="modal-dialog">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title">Delete Payment Feature</h5>
+                                                                <button type="button" class="btn-close"
+                                                                        data-bs-dismiss="modal"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <p>Are you sure you want to delete the payment feature
+                                                                    "{{ feature.name }}"?</p>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary"
+                                                                        data-bs-dismiss="modal">Cancel
+                                                                </button>
+                                                                <form method="post"
+                                                                      action="{% url 'payments:payment-feature' %}">
+                                                                    {% csrf_token %}
+                                                                    <input type="hidden" name="action" value="delete">
+                                                                    <input type="hidden" name="payment_feature_id" value="{{ feature.id }}">
+                                                                    <button type="submit" class="btn btn-danger">
+                                                                        Delete
+                                                                    </button>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="font-weight-bold">{{ feature.name }}</td>
+                                            <td>{{ feature.description|default:"No Description" }}</td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="3" class="text-center py-4">
+                                                <div class="d-flex flex-column align-items-center text-muted">
+                                                    <span class="mdi mdi-inbox-outline mdi-48px mb-3"></span>
+                                                    <h5>No Payment Features found</h5>
+                                                    <p class="mb-3">Get started by adding your first payment feature</p>
+                                                    <a href="{% url 'payments:payment-feature' %}"
+                                                       class="btn btn-sm btn-primary">
+                                                        <span class="mdi mdi-plus mr-2"></span>Add Payment Feature
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Pagination Controls -->
+                            {% if is_paginated %}
+                                <div class="pagination mt-3">
+                                    <ul class="pagination justify-content-center">
+                                        {% if page_obj.has_previous %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">Previous</span>
+                                            </li>
+                                        {% endif %}
+                                        {% for num in page_obj.paginator.page_range %}
+                                            {% if page_obj.number == num %}
+                                                <li class="page-item active">
+                                                    <span class="page-link">{{ num }}</span>
+                                                </li>
+                                            {% elif num > page_obj.number|add:-3 and num < page_obj.number|add:3 %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                                </li>
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% if page_obj.has_next %}
+                                            <li class="page-item">
+                                                <a class="page-link"
+                                                   href="?page={{ page_obj.next_page_number }}">Next</a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">Next</span>
+                                            </li>
+                                        {% endif %}
+                                    </ul>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

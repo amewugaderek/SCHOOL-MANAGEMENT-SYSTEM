@@ -1,0 +1,53 @@
+{% load static %}
+<footer class=""  style="background-color: var(--primary-color); color: #ffffff; padding-top: 3rem; padding-bottom: 3rem;">
+    <div class="container">
+        <div class="row">
+            <!-- About Section -->
+            <div class="col-md-3 mb-4">
+                <h5 class="fw-bold mb-3" style="color: #ffffff;">About {{ school.name }}</h5>
+                <p style="font-size: 0.9rem; color: #e0e0e0;">
+                    SMS is a comprehensive school management system designed to streamline admissions, student records, and administrative tasks, ensuring efficiency and excellence in education.
+                </p>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="col-md-3 mb-4">
+                <h5 class="fw-bold mb-3" style="color: #ffffff;">Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="#" class="text-decoration-none" style="color: #e0e0e0;">Home</a></li>
+                    <li><a href="#" class="text-decoration-none" style="color: #e0e0e0;">About Us</a></li>
+                    <li><a href="#" class="text-decoration-none" style="color: #e0e0e0;">Admissions</a></li>
+                    <li><a href="#" class="text-decoration-none" style="color: #e0e0e0;">Programs</a></li>
+                    <li><a href="#" class="text-decoration-none" style="color: #e0e0e0;">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="col-md-3 mb-4">
+                <h5 class="fw-bold mb-3" style="color: #ffffff;">Contact Us</h5>
+                <ul class="list-unstyled" style="color: #e0e0e0;">
+                    <li><i class="fas fa-map-marker-alt me-2" style="color: #ffffff;"></i> {{ school.address }}123 Education Lane, Accra, Ghana</li>
+                    <li><i class="fas fa-phone me-2" style="color: #ffffff;"></i> {{ school.landline }}</li>
+                    <li><i class="fas fa-envelope me-2" style="color: #ffffff;"></i> {{ school.email }}</li>
+                </ul>
+            </div>
+
+            <!-- Social Media -->
+            <!-- Social Media -->
+            <div class="col-md-3 mb-4">
+                <h5 class="fw-bold mb-3" style="color: #ffffff;">Follow Us</h5>
+                <div class="d-flex">
+                    <a href="#" class="me-3"><i class="fa-brands fa-facebook-f fa-lg" style="color: #ffffff;"></i></a>
+                    <a href="#" class="me-3"><i class="fa-brands fa-x-twitter fa-lg" style="color: #ffffff;"></i></a>
+                    <a href="#" class="me-3"><i class="fa-brands fa-instagram fa-lg" style="color: #ffffff;"></i></a>
+                    <a href="#" class="me-3"><i class="fa-brands fa-linkedin-in fa-lg" style="color: #ffffff;"></i></a>
+                </div>
+            </div>
+        </div>
+        <hr style="border-color: #ffffff;">
+        <div class="text-left">
+            <p class="mb-0" style="font-size: 0.9rem; color: #e0e0e0;">Copyright © 2025 {{ school.name }}. All rights reserved.</p>
+        </div>
+
+    </div>
+</footer>

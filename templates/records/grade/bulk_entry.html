@@ -1,0 +1,225 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="">
+        <!-- Header -->
+        <div class="mb-4">
+            <div class="mb-3">
+                <a href="{% url 'records:grade-entry' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Grade Entry
+                </a>
+            </div>
+            <h1 class="display-6 fw-bold">Bulk Grade Entry</h1>
+            <p class="text-muted">Import multiple grades at once using CSV format</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Input Section -->
+            <div class="col-lg-6">
+                <!-- Course and Grade Type Selection -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Grade Configuration</h5>
+                        <p class="card-text text-muted small">Select course and grade type for bulk entry</p>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="course" class="form-label">Course *</label>
+                                <select class="form-select" id="course" name="course" required>
+                                    <option value="">Select a course</option>
+                                    {% for course in courses %}
+                                    <option value="{{ course.id }}">{{ course.name }} ({{ course.code }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="grade_type" class="form-label">Grade Type *</label>
+                                <select class="form-select" id="grade_type" name="grade_type" required>
+                                    <option value="">Select grade type</option>
+                                    {% for type in grade_types %}
+                                    <option value="{{ type }}">{{ type }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- CSV Data Input -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">CSV Data Input</h5>
+                        <p class="card-text text-muted small">Paste your CSV data or upload a file</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex gap-2 mb-3">
+                            <a href="{% url 'records:download_grade_template' %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-download me-2"></i>Download Template
+                            </a>
+                            <button id="useSampleData" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-clipboard me-2"></i>Use Sample Data
+                            </button>
+                        </div>
+
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="csvData" class="form-label">CSV Data</label>
+                                <textarea class="form-control font-monospace" id="csvData" name="csv_data" 
+                                          rows="10" placeholder="Paste CSV data here or use the sample data..."></textarea>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="parse_data" class="btn btn-primary">
+                                    <i class="bi bi-file-earmark-spreadsheet me-2"></i>Parse Data
+                                </button>
+                                <button type="submit" name="save_grades" class="btn btn-success" 
+                                        {% if not parsed_grades %}disabled{% endif %}>
+                                    <i class="bi bi-save me-2"></i>Save All Grades
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Section -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Grade Preview</h5>
+                        <p class="card-text text-muted small">
+                            {% if parsed_grades %}
+                                {{ parsed_grades|length }} grades ready to save
+                            {% else %}
+                                Parse CSV data to see preview
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="card-body">
+                        {% if parsed_grades %}
+                        <div class="table-responsive" style="max-height: 400px;">
+                            <table class="table table-sm table-hover">
+                                <thead class="sticky-top bg-white">
+                                    <tr>
+                                        <th>Student</th>
+                                        <th class="text-center">Score</th>
+                                        <th class="text-center">Max</th>
+                                        <th class="text-center">%</th>
+                                        <th class="text-center">Grade</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for grade in parsed_grades %}
+                                    {% with score=grade.Score|default:grade.score|default:0|floatformat:"0" max_score=grade.Max_Score|default:grade.maxScore|default:100|floatformat:"0" %}
+                                    {% comment %} {% with percentage=score|div:max_score|mul:100|floatformat:"0" %} {% endcomment %}
+                                    {% comment %} {% with letter_grade=percentage|get_letter_grade %} {% endcomment %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-medium">{{ grade.Student_Name|default:grade.studentName|default:"Unknown" }}</div>
+                                            <div class="text-muted small">{{ grade.Student_ID|default:grade.studentId|default:"N/A" }}</div>
+                                        </td>
+                                        <td class="text-center fw-medium">{{ score }}</td>
+                                        <td class="text-center">{{ max_score }}</td>
+                                        <td class="text-center fw-semibold text-primary">{{ percentage }}%</td>
+                                        <td class="text-center">
+                                            <span class="badge {% if percentage >= 70 %}bg-success{% else %}bg-danger{% endif %}">
+                                                {{ letter_grade }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endwith %}
+                                    {% comment %} {% endwith %}
+                                    {% endwith %} {% endcomment %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Summary Stats -->
+                        <div class="border-top pt-3 mt-3">
+                            <div class="row text-center">
+                                <div class="col">
+                                    <div class="h4 text-primary">
+                                        {% widthratio average_score 1 100 %}%
+                                    </div>
+                                    <div class="text-muted small">Average</div>
+                                </div>
+                                <div class="col">
+                                    <div class="h4 text-success">{{ passing_count }}</div>
+                                    <div class="text-muted small">Passing</div>
+                                </div>
+                                <div class="col">
+                                    <div class="h4 text-danger">{{ failing_count }}</div>
+                                    <div class="text-muted small">Failing</div>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-file-earmark-spreadsheet fs-1 opacity-50"></i>
+                            <p>No data parsed yet</p>
+                            <p class="small">Enter CSV data and click "Parse Data" to see preview</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">CSV Format Instructions</h5>
+                <p class="card-text text-muted small">Follow these guidelines for successful bulk import</p>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-semibold mb-2">Required Columns:</h6>
+                        <ul class="small text-muted">
+                            <li>
+                                <code class="bg-light px-1 rounded">Student ID</code> - Unique student identifier
+                            </li>
+                            <li>
+                                <code class="bg-light px-1 rounded">Student Name</code> - Full student name
+                            </li>
+                            <li>
+                                <code class="bg-light px-1 rounded">Score</code> - Points earned
+                            </li>
+                            <li>
+                                <code class="bg-light px-1 rounded">Max Score</code> - Maximum possible points
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-semibold mb-2">Format Tips:</h6>
+                        <ul class="small text-muted">
+                            <li>First row should contain column headers</li>
+                            <li>Use commas to separate values</li>
+                            <li>Scores should be numeric values</li>
+                            <li>Empty scores will be treated as 0</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load sample data when button is clicked
+    document.getElementById('useSampleData').addEventListener('click', function() {
+        document.getElementById('csvData').value = `{{ sample_data|escapejs }}`;
+    });
+});
+</script>
+{% endblock %}

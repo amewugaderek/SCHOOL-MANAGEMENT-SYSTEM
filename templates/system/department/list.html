@@ -1,0 +1,225 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+    <section class="row-cols-1">
+        <div class="row flex-grow">
+            <div class="row">
+                <!-- Department Form -->
+                <div class="col-md-4 mb-4">
+                    <div class="card card-info shadow-sm">
+                        <div class="card-header bg-primary">
+                            <h5 class="card-title text-white mb-0">
+                                {% if is_editing %}Edit Department{% else %}Add Department{% endif %}
+                            </h5>
+                            {% if is_editing %}
+                                <a href="{% url 'school:department-list' %}" class="btn btn-sm btn-light">
+                                    <span class="mdi mdi-close mr-1"></span> Cancel
+                                </a>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'school:department-list' %}">
+                                {% csrf_token %}
+                                {% if is_editing %}
+                                    <input type="hidden" name="edit_id" value="{{ edit_department.id }}">
+                                {% endif %}
+                                <!-- Display Non-Field Errors -->
+                                {% if form.non_field_errors %}
+                                    <div class="alert alert-danger alert-dismissible fade show">
+                                        <span class="mdi mdi-alert-circle-outline mr-2"></span>
+                                        {{ form.non_field_errors }}
+                                        <button type="button" class="close" data-dismiss="alert">
+                                            <span class="mdi mdi-close"></span>
+                                        </button>
+                                    </div>
+                                {% endif %}
+
+                                {% for field in form %}
+                                    <div class="form-group mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label for="{{ field.id_for_label }}" class="form-label font-weight-bold">
+                                                {{ field.label }}
+                                            </label>
+                                            {% if field.help_text %}
+                                                <span class="badge badge-info badge-pill" data-toggle="tooltip"
+                                                      title="{{ field.help_text }}">
+                                                    <span class="mdi mdi-information-outline"></span>
+                                                </span>
+                                            {% endif %}
+                                        </div>
+
+                                        {{ field }}
+
+                                        {% if field.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                <span class="mdi mdi-alert-circle mr-1"></span>
+                                                {{ field.errors }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                                <button type="submit" class="btn btn-primary w-100">
+                                    {% if is_editing %}Update{% else %}Save{% endif %}
+                                </button>
+                                {% if is_editing %}
+                                    <a href="{% url 'school:department-list' %}" class="btn btn-secondary w-100 mt-2">Cancel</a>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department List -->
+                <div class="col-md-8 mb-4">
+                    <div class="card shadow">
+                        <div class="card-header bg-primary py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-white">Department List</h6>
+                            <span class="badge badge-info">{{ departments.count }} item{{ departments.count|pluralize }}</span>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="m-0 font-weight-bold text-primary mb-3">Filter Departments</h6>
+                            <form method="get" class="mb-4">
+                                <div class="row align-items-end">
+                                    <!-- Filter by Name -->
+                                    <div class="col-md-4 mb-3">
+                                        <label for="id_name">Department Name</label>
+                                        <input type="text" name="name" id="id_name" class="form-control"
+                                               value="{{ filter.form.name.value|default_if_none:'' }}">
+                                    </div>
+                                    <!-- Submit and Reset Buttons -->
+                                    <div class="col-md-12 d-flex justify-content-between">
+                                        <button type="submit" class="btn btn-primary">Filter</button>
+                                        <a href="{% url 'school:department-list' %}" class="btn btn-secondary">Reset</a>
+                                    </div>
+                                </div>
+                            </form>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover" id="dataTable" width="100%"
+                                       cellspacing="0">
+                                    <thead class="thead-light">
+                                    <tr>
+                                        <th>Actions</th>
+                                        <th>Name</th>
+                                        <th>Head</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for department in departments %}
+                                        <tr {% if is_editing and department.id == edit_department.id %}class="table-info"{% endif %}>
+                                            <td class="text-center">
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="{% url 'school:department-list' %}?edit={{ department.id }}"
+                                                       class="btn btn-primary btn-sm"
+                                                       title="Edit"
+                                                       data-toggle="tooltip">
+                                                        <span class="mdi mdi-pencil"></span>
+                                                    </a>
+                                                    <a href="#"
+                                                       class="btn btn-info btn-sm">
+                                                        <i class="mdi mdi-eye"></i>
+                                                    </a>
+                                                    <button class="btn btn-danger btn-sm"
+                                                            title="Delete"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#deleteDepartmentModal{{ department.id }}">
+                                                        <span class="mdi mdi-delete"></span>
+                                                    </button>
+                                                </div>
+
+                                                <!-- Delete Confirmation Modal -->
+                                                <div class="modal fade" id="deleteDepartmentModal{{ department.id }}"
+                                                     tabindex="-1"
+                                                     aria-hidden="true">
+                                                    <div class="modal-dialog">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title">Delete Department</h5>
+                                                                <button type="button" class="btn-close"
+                                                                        data-bs-dismiss="modal"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <p>Are you sure you want to delete the department
+                                                                    "{{ department.name }}"?</p>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary"
+                                                                        data-bs-dismiss="modal">Cancel
+                                                                </button>
+                                                                <form method="post"
+                                                                      action="{% url 'school:department-delete' department.id %}">
+                                                                    {% csrf_token %}
+                                                                    <button type="submit" class="btn btn-danger">
+                                                                        Delete
+                                                                    </button>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </td>
+                                            <td class="font-weight-bold">{{ department.name }}</td>
+                                            <td>{{ department.head }}</td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="2" class="text-center py-4">
+                                                <div class="d-flex flex-column align-items-center text-muted">
+                                                    <span class="mdi mdi-inbox-outline mdi-48px mb-3"></span>
+                                                    <h5>No Departments found</h5>
+                                                    <p class="mb-3">Get started by adding your first department</p>
+                                                    <a href="{% url 'school:department-list' %}"
+                                                       class="btn btn-sm btn-primary">
+                                                        <span class="mdi mdi-plus mr-2"></span>Add Department
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Pagination Controls -->
+                            {% if is_paginated %}
+                                <div class="pagination mt-3">
+                                    <ul class="pagination justify-content-center">
+                                        {% if page_obj.has_previous %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">Previous</span>
+                                            </li>
+                                        {% endif %}
+                                        {% for num in page_obj.paginator.page_range %}
+                                            {% if page_obj.number == num %}
+                                                <li class="page-item active">
+                                                    <span class="page-link">{{ num }}</span>
+                                                </li>
+                                            {% elif num > page_obj.number|add:-3 and num < page_obj.number|add:3 %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                                </li>
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% if page_obj.has_next %}
+                                            <li class="page-item">
+                                                <a class="page-link"
+                                                   href="?page={{ page_obj.next_page_number }}">Next</a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">Next</span>
+                                            </li>
+                                        {% endif %}
+                                    </ul>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

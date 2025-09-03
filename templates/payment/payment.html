@@ -1,0 +1,325 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Add Student Payment{% endblock %}
+
+{% block content %}
+    <div class="container mt-5 mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                <div class="card">
+                    <div class="card-header bg-primary text-white d-flex align-items-center">
+                        <h4 class="mb-0"><i class="mdi mdi-currency-usd me-2"></i>Add Student Payment</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post" action="#" id="paymentForm">
+                            {% csrf_token %}
+                            <!-- Student Field -->
+                            <div class="mb-4">
+                                <label for="id_student" class="form-label">Student <span class="text-danger">*</span></label>
+                                <select name="student" id="id_student" class="form-select select2" required>
+                                    <option value="" selected>Select a student</option>
+                                    {% for student in students %}
+                                        <option value="{{ student.id }}">{{ student.get_full_name }}</option>
+                                    {% endfor %}
+                                </select>
+                                {% if form.student.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="mdi mdi-alert-circle me-1"></i>
+                                        {{ form.student.errors|join:" " }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Student Fee Information -->
+                            <div class="fee-info" id="feeInfo" style="display: none;">
+                                <h6><i class="mdi mdi-information-outline me-2"></i>Student Fee Summary</h6>
+                                <div class="row">
+                                    <div class="col-sm-4 mb-2">
+                                        <strong>Total Due:</strong> <span id="totalDue">0.00</span>
+                                    </div>
+                                    <div class="col-sm-4 mb-2">
+                                        <strong>Total Paid:</strong> <span id="totalPaid">0.00</span>
+                                    </div>
+                                    <div class="col-sm-4 mb-2">
+                                        <strong>Balance:</strong> <span id="balance">0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Payment Feature Field -->
+                            <div class="mb-4">
+                                <label for="id_payment_feature" class="form-label">Payment Feature <span class="text-danger">*</span></label>
+                                <select name="payment_feature" id="id_payment_feature" class="form-select select2" required>
+                                    <option value="" selected>Select a payment feature</option>
+                                    {% for feature in payment_features %}
+                                        <option value="{{ feature.id }}" data-description="{{ feature.description|default:'No description' }}">{{ feature.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <small id="featureDescription" class="form-text text-muted mt-1"></small>
+                                {% if form.payment_feature.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="mdi mdi-alert-circle me-1"></i>
+                                        {{ form.payment_feature.errors|join:" " }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Amount Field -->
+                            <div class="mb-4">
+                                <label for="id_amount" class="form-label">Amount <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="mdi mdi-currency-usd"></i></span>
+                                    <input type="number" name="amount" id="id_amount" class="form-control" step="0.01" min="0.01" placeholder="e.g., 100.00" required>
+                                </div>
+                                {% if form.amount.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="mdi mdi-alert-circle me-1"></i>
+                                        {{ form.amount.errors|join:" " }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Notes Field -->
+                            <div class="mb-4">
+                                <label for="id_notes" class="form-label">Notes (Optional)</label>
+                                <textarea name="notes" id="id_notes" class="form-control" rows="5" placeholder="Enter any additional notes (e.g., payment purpose)"></textarea>
+                                {% if form.notes.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="mdi mdi-alert-circle me-1"></i>
+                                        {{ form.notes.errors|join:" " }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Payment Summary -->
+                            <div class="summary-box" id="paymentSummary" style="display: none;">
+                                <h6><i class="mdi mdi-receipt me-2"></i>Payment Summary</h6>
+                                <p><strong>Student:</strong> <span id="summaryStudent">N/A</span></p>
+                                <p><strong>Payment Feature:</strong> <span id="summaryFeature">N/A</span></p>
+                                <p><strong>Amount:</strong> <span id="summaryAmount">0.00</span></p>
+                                <p><strong>Payment Method:</strong> <span id="summaryMethod">N/A</span></p>
+                            </div>
+
+                            <!-- Submit Buttons -->
+                            <div class="custom-button-container mt-4">
+                                <button type="submit" class="btn btn-success cash-btn" data-method="CASH">Pay with Cash</button>
+                                <button type="button" class="btn btn-warning momo-btn" data-method="MOBILE_MONEY">Pay with E-Cash</button>
+                            </div>
+                            <input type="hidden" name="payment_option" id="payment-option" value="">
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+        .card-header {
+            border-radius: 12px 12px 0 0;
+            padding: 1.5rem;
+        }
+        .form-control, .form-select, .select2-container--default .select2-selection--single {
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 1rem;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #333;
+        }
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+            padding: 0.75rem 2rem;
+        }
+        .btn-success:hover {
+            background-color: #218838;
+            border-color: #1e7e34;
+        }
+        .btn-warning {
+            background-color: #ffc107;
+            border-color: #ffc107;
+            color: #333;
+            padding: 0.75rem 2rem;
+        }
+        .btn-warning:hover {
+            background-color: #e0a800;
+            border-color: #d39e00;
+        }
+        .custom-button-container {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        .invalid-feedback {
+            font-size: 0.875rem;
+            color: #dc3545;
+        }
+        .fee-info {
+            background-color: #f1f3f5;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .fee-info h6 {
+            color: #007bff;
+            margin-bottom: 1rem;
+        }
+        .summary-box {
+            background-color: #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+        .select2-container {
+            width: 100% !important;
+        }
+    </style>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Initialize Select2
+            $('.select2').select2({
+                placeholder: $(this).find('option:first').text(),
+                allowClear: true
+            });
+
+            // Fetch student fee information
+            $('#id_student').on('select2:select', function(e) {
+                var studentId = $(this).val();
+                var $feeInfo = $('#feeInfo');
+                var $totalDue = $('#totalDue');
+                var $totalPaid = $('#totalPaid');
+                var $balance = $('#balance');
+
+                if (studentId) {
+                    $.ajax({
+                        url: '{% url "payments:get_info" %}',
+                        type: 'POST',
+                        data: JSON.stringify({ student_id: parseInt(studentId) }),
+                        contentType: 'application/json',
+                        headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+                        success: function(response) {
+                            if (response.status === 'success') {
+                                if (response.data.length > 0) {
+                                    var totalDue = 0;
+                                    var totalPaid = 0;
+                                    response.data.forEach(function(fee) {
+                                        totalDue += fee.amount_due;
+                                        totalPaid += fee.amount_paid;
+                                    });
+                                    var balance = totalDue - totalPaid;
+
+                                    $totalDue.text(totalDue.toFixed(2));
+                                    $totalPaid.text(totalPaid.toFixed(2));
+                                    $balance.text(balance.toFixed(2));
+                                    $feeInfo.show();
+                                } else {
+                                    $feeInfo.hide();
+                                }
+                            } else {
+                                alert('Error: ' + response.message);
+                                $feeInfo.hide();
+                            }
+                        },
+                        error: function(xhr) {
+                            alert('Failed to fetch fee information: ' + (xhr.responseJSON?.message || 'Unknown error'));
+                            $feeInfo.hide();
+                        }
+                    });
+                } else {
+                    $feeInfo.hide();
+                }
+            });
+
+            // Show payment feature description
+            $('#id_payment_feature').on('change', function() {
+                var description = $(this).find('option:selected').data('description') || 'No description available.';
+                $('#featureDescription').text(description);
+            });
+
+            // Update payment summary
+            function updateSummary() {
+                var student = $('#id_student option:selected').text() || 'N/A';
+                var feature = $('#id_payment_feature option:selected').text() || 'N/A';
+                var amount = $('#id_amount').val() || '0.00';
+                var method = $('#payment-option').val() || 'N/A';
+
+                $('#summaryStudent').text(student);
+                $('#summaryFeature').text(feature);
+                $('#summaryAmount').text(parseFloat(amount).toFixed(2));
+                $('#summaryMethod').text(method || 'Select a payment method');
+                $('#paymentSummary').show();
+            }
+
+            // Handle payment buttons
+            $('.cash-btn').on('click', function(e) {
+                e.preventDefault();
+                $('#payment-option').val('CASH');
+                updateSummary();
+                setTimeout(function() {
+                    $('#paymentForm').submit();
+                }, 500);
+            });
+
+            $('.momo-btn').on('click', function(e) {
+                e.preventDefault();
+                var amount = parseFloat($('#id_amount').val());
+                var studentId = $('#id_student').val();
+                var studentName = $('#id_student option:selected').text();
+                var featureId = $('#id_payment_feature').val();
+
+                if (!amount || !studentId || !featureId) {
+                    alert('Please fill all required fields.');
+                    return;
+                }
+
+                // Paystack configuration
+                var handler = PaystackPop.setup({
+                    key: 'YOUR_PAYSTACK_PUBLIC_KEY', // Replace with your public key
+                    email: 'student@example.com', // Replace with student's email if available
+                    amount: amount * 100, // Paystack expects amount in kobo
+                    currency: 'GHS', // Adjust based on your currency
+                    ref: 'PAY-' + Math.floor((Math.random() * 1000000) + 1),
+                    metadata: {
+                        student_id: studentId,
+                        feature_id: featureId
+                    },
+                    callback: function(response) {
+                        $('#payment-option').val('MOBILE_MONEY');
+                        updateSummary();
+                        // Submit form with Paystack reference
+                        $('<input>').attr({
+                            type: 'hidden',
+                            name: 'paystack_reference',
+                            value: response.reference
+                        }).appendTo('#paymentForm');
+                        $('#paymentForm').submit();
+                    },
+                    onClose: function() {
+                        alert('Payment window closed.');
+                    }
+                });
+                handler.openIframe();
+            });
+
+            // Update summary on input change
+            $('#id_student, #id_payment_feature, #id_amount').on('change input', updateSummary);
+        });
+    </script>
+{% endblock %}

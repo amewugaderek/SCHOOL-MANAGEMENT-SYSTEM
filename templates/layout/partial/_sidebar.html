@@ -1,0 +1,937 @@
+{% load static %}
+
+{% block heading %}
+    Class: {{ grade_class.class_name }}
+{% endblock %}
+
+<aside class = "left-sidebar" >
+	<!-- Sidebar scroll-->
+
+	<div >
+		<div class = "brand-logo d-flex align-items-center justify-content-between p-3" >
+			<a href = "{% url 'school:index' %}" class = "text-nowrap logo-img d-flex align-items-center" >
+				<img src = "{% static 'logo.png' %}" alt = "School Logo" class = "me-2" style = "height: 40px;" />
+				<div class = "logo-text d-none d-lg-block" >
+					<h6 class = "mb-0 fw-bold text-primary" >{{ school.name }}</h6 >
+					<small class = "text-muted" >School Portal</small >
+				</div >
+			</a >
+			<div class = "close-btn d-xl-none d-block sidebartoggler cursor-pointer" id = "sidebarCollapse" >
+				<i class = "ti ti-x fs-6" ></i >
+			</div >
+		</div >
+
+        <!-- User Profile Section -->
+		<div class = "user-profile px-3 py-2 mb-3 d-none d-lg-block" >
+			<div class = "card bg-light-primary" >
+				<div class = "card-body p-3" >
+					<div class = "d-flex align-items-center" >
+						<div class = "user-avatar me-3" >
+							<div class = "rounded-circle bg-primary d-flex align-items-center justify-content-center"
+                                 style = "width: 40px; height: 40px;" >
+								<i class = "ti ti-user text-white fs-5" ></i >
+							</div >
+						</div >
+						<div class = "user-info" >
+							<h6 class = "mb-0 fw-semibold" >{{ user.get_full_name|default:user.username }}</h6 >
+							<small class = "text-muted" >{{ user.role|default:'Administrator' }}</small >
+						</div >
+					</div >
+				</div >
+			</div >
+		</div >
+        {% if request.user.is_authenticated %}
+            {% with  request.user.role|default:"NOT_ASSIGNED" as current_role %}
+
+
+
+        <!-- Sidebar navigation-->
+                <nav class = "sidebar-nav scroll-sidebar px-3" data-simplebar = "" >
+					<ul id = "sidebarnav" >
+						<!-- Dashboard Section -->
+						<li class = "nav-small-cap" >
+							<iconify-icon icon = "solar:home-linear"
+                                          class = "nav-small-cap-icon fs-5 text-primary" ></iconify-icon >
+							<span class = "hide-menu fw-semibold text-uppercase" >Main</span >
+						</li >
+
+						<li class = "sidebar-item {% if active_tab == 'dashboard' %}active{% endif %}" >
+							<a class = "sidebar-link" href = "{% url 'school:index' %}" aria-expanded = "false" >
+            <span class = "d-flex align-items-center" >
+              <i class = "ti ti-dashboard fs-5" ></i >
+              <span class = "hide-menu ms-2" >Dashboard</span >
+            </span >
+								<span class = "badge bg-light-success text-success rounded-pill d-none d-lg-inline-block" >Live</span >
+							</a >
+						</li >
+                        {% if current_role in 'CLASS_TEACHER ' %}
+                        <!-- Quick Actions -->
+                            <li class = "sidebar-item" >
+								<a class = "sidebar-link" href = "{% url 'records:mark-attendance' %}"
+                                   aria-expanded = "false" >
+						            <span class = "d-flex align-items-center" >
+						              <i class = "ti ti-clock-check fs-5" ></i >
+						              <span class = "hide-menu ms-2" >Quick Attendance</span >
+						            </span >
+								</a >
+							</li >
+                        {% endif %}
+
+                        {% if current_role in 'ADMINISTRATOR HEAD_MASTER ASSISTANT_HEAD REGISTRAR' %}
+                        <!-- Academic Management Section -->
+                            <li class = "nav-small-cap mt-4" >
+								<iconify-icon icon = "solar:book-linear"
+                                              class = "nav-small-cap-icon fs-5 text-success" ></iconify-icon >
+								<span class = "hide-menu fw-semibold text-uppercase" >Academic Management</span >
+							</li >
+
+                        <!-- School Profile Section -->
+                            <li class = "sidebar-item {% if active_tab in 'profile_school,profile_departments,profile_subject,profile_class' %}active{% endif %}" >
+								<a class = "sidebar-link has-arrow" href = "javascript:void(0)"
+                                   aria-expanded = "{% if active_tab in 'profile_school,profile_departments,profile_subject,profile_class' %}true{% else %}false{% endif %}" >
+                                    <span class = "d-flex align-items-center" >
+                                      <i class = "ti ti-building fs-5" ></i >
+                                      <span class = "hide-menu ms-2" >School Setup</span >
+                                    </span >
+									<i class = "ti ti-chevron-right fs-4" ></i >
+								</a >
+								<ul aria-expanded = "false"
+                                    class = "collapse first-level base-level-line {% if active_tab in 'profile_school,profile_departments,profile_subject,profile_class' %}show{% endif %}" >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'profile_school' %}active{% endif %}"
+                                           href = "{% url 'school:details' %}" >
+                                            <span class = "d-flex align-items-center" >
+                                              <i class = "ti ti-point fs-4" ></i >
+                                              <span class = "hide-menu ms-1" >School Profile</span >
+                                            </span >
+										</a >
+									</li >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'profile_departments' %}active{% endif %}"
+                                           href = "{% url 'school:department-list' %}" >
+                                            <span class = "d-flex align-items-center" >
+                                              <i class = "ti ti-point fs-4" ></i >
+                                              <span class = "hide-menu ms-1" >Departments</span >
+                                            </span >
+										</a >
+									</li >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'profile_subject' %}active{% endif %}"
+                                           href = "{% url 'school:subject-list' %}" >
+                                            <span class = "d-flex align-items-center" >
+                                              <i class = "ti ti-point fs-4" ></i >
+                                              <span class = "hide-menu ms-1" >Subjects</span >
+                                            </span >
+										</a >
+									</li >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'profile_class' %}active{% endif %}"
+                                           href = "{% url 'school:grade-class-list' %}" >
+                                            <span class = "d-flex align-items-center" >
+                                              <i class = "ti ti-point fs-4" ></i >
+                                              <span class = "hide-menu ms-1" >Classes/Grades</span >
+                                            </span >
+										</a >
+									</li >
+								</ul >
+							</li >
+                        {% endif %}
+                        <!-- People Management -->
+                        {% if current_role in 'ADMINISTRATOR ADMISSIONS_OFFICER REGISTRAR HEAD_MASTER ASSISTANT_HEAD REGISTRAR' %}
+                            <li class = "nav-small-cap mt-4" >
+								<iconify-icon icon = "solar:users-group-two-rounded-linear"
+                                              class = "nav-small-cap-icon fs-5 text-info" ></iconify-icon >
+								<span class = "hide-menu fw-semibold text-uppercase" >People</span >
+							</li >
+
+                        <!-- Admissions -->
+                            <li class = "sidebar-item {% if active_tab == 'admissions' %}active{% endif %}" >
+								<a class = "sidebar-link" href = "{% url 'school:admission-list' %}"
+                                   aria-expanded = "false" >
+                                    <span class = "d-flex align-items-center" >
+                                      <i class = "ti ti-user-plus fs-5" ></i >
+                                      <span class = "hide-menu ms-2" >Admissions</span >
+                                    </span >
+									<span class = "badge bg-light-warning text-warning rounded-pill d-none d-lg-inline-block" >New</span >
+								</a >
+							</li >
+
+                        <!-- Staff Management -->
+                            <li class = "sidebar-item {% if active_tab == 'staff' %}active{% endif %}" >
+								<a class = "sidebar-link" href = "{% url 'profile:staff-list' %}"
+                                   aria-expanded = "false" >
+                                    <span class = "d-flex align-items-center" >
+                                      <i class = "ti ti-users fs-5" ></i >
+                                      <span class = "hide-menu ms-2" >Staff Directory</span >
+                                    </span >
+								</a >
+							</li >
+
+                        <!-- Student Management -->
+                            <li class = "sidebar-item {% if active_tab == 'students' %}active{% endif %}" >
+								<a class = "sidebar-link" href = "{% url 'profile:student-list' %}"
+                                   aria-expanded = "false" >
+                                    <span class = "d-flex align-items-center" >
+                                      <i class = "ti ti-school fs-5" ></i >
+                                      <span class = "hide-menu ms-2" >Student Directory</span >
+                                    </span >
+								</a >
+							</li >
+                        {% endif %}
+                        {% if current_role in 'ADMINISTRATOR&&CLASS_TEACHER SUBJECT_TEACHER ' %}
+                        <!-- Teaching & Learning Section -->
+                            <li class = "nav-small-cap mt-4" >
+								<iconify-icon icon = "solar:notebook-linear"
+                                              class = "nav-small-cap-icon fs-5 text-warning" ></iconify-icon >
+								<span class = "hide-menu fw-semibold text-uppercase" >Teaching & Learning</span >
+							</li >
+
+                            {% if current_role in 'SUBJECT_TEACHER SUBJECT_TEACHER&&ADMINISTRATOR' %}
+                        <!-- My Course -->
+                                <li class = "sidebar-item {% if active_tab == 'my_course' %}active{% endif %}" >
+									<a class = "sidebar-link" href = "{% url 'school:my-class' %}"
+                                       aria-expanded = "false" >
+							            <span class = "d-flex align-items-center" >
+							              <i class = "ti ti-book fs-5" ></i >
+							              <span class = "hide-menu ms-2" >My Course/s</span >
+							            </span >
+									</a >
+								</li >
+                            {% endif %}
+                            {% if current_role in 'CLASS_TEACHER CLASS_TEACHER&&ADMINISTRATOR' %}
+                        <!-- My Class -->
+                                <li class = "sidebar-item {% if active_tab == 'my_class' %}active{% endif %}" >
+                                            <a class="sidebar-link" href="{% url 'school:my-class-detail' %}"
+                                               aria-expanded="false">
+                                        <span class = "d-flex align-items-center" >
+                                          <i class = "ti ti-chalkboard fs-5" ></i >
+                                          <span class = "hide-menu ms-2" >My Class</span >
+                                        </span >
+									</a >
+								</li >
+                            {% endif %}
+
+                            {% if current_role in 'CLASS_TEACHER CLASS_TEACHER&&ADMINISTRATOR' %}
+                        <!-- Attendance Management -->
+                                <li class = "sidebar-item {% if active_tab in 'attendance_history,attendance_mark' %}active{% endif %}" >
+									<a class = "sidebar-link has-arrow" href = "javascript:void(0)"
+                                       aria-expanded = "{% if active_tab in 'attendance_history,attendance_mark' %}true{% else %}false{% endif %}" >
+                                        <span class = "d-flex align-items-center" >
+                                          <i class = "ti ti-calendar-check fs-5" ></i >
+                                          <span class = "hide-menu ms-2" >Attendance</span >
+                                        </span >
+										<i class = "ti ti-chevron-right fs-4" ></i >
+									</a >
+									<ul aria-expanded = "false"
+                                        class = "collapse first-level base-level-line {% if active_tab in 'attendance_history,attendance_mark' %}show{% endif %}" >
+
+										<li class = "sidebar-item" >
+											<a class = "sidebar-link {% if active_tab == 'attendance_mark' %}active{% endif %}"
+                                               href = "{% url 'records:mark-attendance' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Mark Attendance</span >
+                </span >
+											</a >
+										</li >
+										<li class = "sidebar-item" >
+											<a class = "sidebar-link {% if active_tab == 'attendance_history' %}active{% endif %}"
+                                               href = "{% url 'records:attendance-records' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Attendance History</span >
+                </span >
+											</a >
+										</li >
+									</ul >
+								</li >
+                            {% endif %}
+                        {% endif %}
+                        <!-- Academic Records Section -->
+                        {% if current_role in 'CLASS_TEACHER  CLASS_TEACHER CLASS_TEACHER&&ADMINISTRATOR SUBJECT_TEACHER HEAD_MASTER ASSISTANT_HEAD ' %}
+                            <li class = "nav-small-cap mt-4" >
+								<iconify-icon icon = "solar:document-text-linear"
+                                              class = "nav-small-cap-icon fs-5 text-danger" ></iconify-icon >
+								<span class = "hide-menu fw-semibold text-uppercase" >Academic Records</span >
+							</li >
+
+                        <!-- Gradebook Section -->
+                            <li class = "sidebar-item {% if active_tab in 'grade_recording,grade_management' %}active{% endif %}" >
+								<a class = "sidebar-link has-arrow" href = "javascript:void(0)"
+                                   aria-expanded = "{% if active_tab in 'grade_recording,grade_management' %}true{% else %}false{% endif %}" >
+            <span class = "d-flex align-items-center" >
+              <i class = "ti ti-report fs-5" ></i >
+              <span class = "hide-menu ms-2" >Gradebook</span >
+            </span >
+									<i class = "ti ti-chevron-right fs-4" ></i >
+								</a >
+								<ul aria-expanded = "false"
+                                    class = "collapse first-level base-level-line {% if active_tab in 'grade_recording,grade_management' %}show{% endif %}" >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'grade_recording' %}active{% endif %}"
+                                           href = "{% url 'records:grade-entry' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Record Grades</span >
+                </span >
+										</a >
+									</li >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'grade_management' %}active{% endif %}"
+                                           href = "{% url 'records:grade-manage' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Manage Grades</span >
+                </span >
+										</a >
+									</li >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link" href = "{% url 'records:grade-report' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Grade Reports</span >
+                </span >
+										</a >
+									</li >
+								</ul >
+							</li >
+
+
+
+                        <!-- Records Management -->
+                            <li class = "sidebar-item {% if active_tab in 'record_scores,report_cards' %}active{% endif %}" >
+								<a class = "sidebar-link has-arrow" href = "javascript:void(0)"
+                                   aria-expanded = "{% if active_tab in 'record_scores,report_cards' %}true{% else %}false{% endif %}" >
+            <span class = "d-flex align-items-center" >
+              <i class = "ti ti-file-text fs-5" ></i >
+              <span class = "hide-menu ms-2" >Academic Records</span >
+            </span >
+									<i class = "ti ti-chevron-right fs-4" ></i >
+								</a >
+								<ul aria-expanded = "false"
+                                    class = "collapse first-level base-level-line {% if active_tab in 'record_scores,report_cards' %}show{% endif %}" >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'record_scores' %}active{% endif %}"
+                                           href = "{% url 'records:academics' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Student Records</span >
+                </span >
+										</a >
+									</li >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'report_cards' %}active{% endif %}"
+                                           href = "#" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Report Cards</span >
+                </span >
+										</a >
+									</li >
+								</ul >
+							</li >
+                        {% endif %}
+
+                        {% if current_role in 'FINANCE_OFFICER  ADMINISTRATOR ADMISSIONS_OFFICER REGISTRAR HEAD_MASTER ASSISTANT_HEAD REGISTRAR' %}
+
+
+                        <!-- Financial Management Section -->
+                            <li class = "nav-small-cap mt-4" >
+								<iconify-icon icon = "solar:dollar-minimalistic-linear"
+                                              class = "nav-small-cap-icon fs-5 text-success" ></iconify-icon >
+								<span class = "hide-menu fw-semibold text-uppercase" >Financial Management</span >
+							</li >
+
+                        <!-- Financial Section -->
+                            <li class = "sidebar-item {% if active_tab in 'financial_fee_type,financial_fee_structure,student_fee_assignment,financial_student_fees' %}active{% endif %}" >
+								<a class = "sidebar-link has-arrow" href = "javascript:void(0)"
+                                   aria-expanded = "{% if active_tab in 'financial_fee_type,financial_fee_structure,student_fee_assignment,financial_student_fees' %}true{% else %}false{% endif %}" >
+            <span class = "d-flex align-items-center" >
+              <i class = "ti ti-currency-dollar fs-5" ></i >
+              <span class = "hide-menu ms-2" >Fee Management</span >
+            </span >
+									<i class = "ti ti-chevron-right fs-4" ></i >
+								</a >
+								<ul aria-expanded = "false"
+                                    class = "collapse first-level base-level-line {% if active_tab in 'financial_fee_type,financial_fee_structure,student_fee_assignment,financial_student_fees' %}show{% endif %}" >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'financial_fee_type' %}active{% endif %}"
+                                           href = "{% url 'financial:fee_type' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Fee Types</span >
+                </span >
+										</a >
+									</li >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'financial_fee_structure' %}active{% endif %}"
+                                           href = "{% url 'financial:fee_structure' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Fee Structure</span >
+                </span >
+										</a >
+									</li >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'student_fee_assignment' %}active{% endif %}"
+                                           href = "{% url 'financial:student-fee-assignment' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Fee Assignment</span >
+                </span >
+										</a >
+									</li >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'financial_student_fees' %}active{% endif %}"
+                                           href = "{% url 'financial:student-fees' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Student Fees</span >
+                </span >
+										</a >
+									</li >
+								</ul >
+							</li >
+
+                        <!-- Payment Processing -->
+                            <li class = "sidebar-item {% if active_tab in 'payment_feature,payment_record' %}active{% endif %}" >
+								<a class = "sidebar-link has-arrow" href = "javascript:void(0)"
+                                   aria-expanded = "{% if active_tab in 'payment_feature,payment_record' %}true{% else %}false{% endif %}" >
+            <span class = "d-flex align-items-center" >
+              <i class = "ti ti-credit-card fs-5" ></i >
+              <span class = "hide-menu ms-2" >Payments</span >
+            </span >
+									<i class = "ti ti-chevron-right fs-4" ></i >
+								</a >
+								<ul aria-expanded = "false"
+                                    class = "collapse first-level base-level-line {% if active_tab in 'payment_feature,payment_record' %}show{% endif %}" >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'payment_feature' %}active{% endif %}"
+                                           href = "{% url 'payments:payment-feature' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Payment Gateway</span >
+                </span >
+										</a >
+									</li >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'payment_record' %}active{% endif %}"
+                                           href = "{% url 'payments:pay' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Payment Records</span >
+                </span >
+										</a >
+									</li >
+								</ul >
+							</li >
+                        {% endif %}
+
+                        {% if current_role in 'ADMINISTRATOR ADMISSIONS_OFFICER REGISTRAR HEAD_MASTER ASSISTANT_HEAD REGISTRAR' %}
+
+                        <!-- System Configuration Section -->
+                            <li class = "nav-small-cap mt-4" >
+								<iconify-icon icon = "solar:settings-linear"
+                                              class = "nav-small-cap-icon fs-5 text-secondary" ></iconify-icon >
+								<span class = "hide-menu fw-semibold text-uppercase" >System Configuration</span >
+							</li >
+
+                        <!-- Settings Section -->
+                            <li class = "sidebar-item {% if active_tab in 'settings_academic_year,settings_term' %}active{% endif %}" >
+								<a class = "sidebar-link has-arrow" href = "javascript:void(0)"
+                                   aria-expanded = "{% if active_tab in 'settings_academic_year,settings_term' %}true{% else %}false{% endif %}" >
+            <span class = "d-flex align-items-center" >
+              <i class = "ti ti-settings-2 fs-5" ></i >
+              <span class = "hide-menu ms-2" >System Settings</span >
+            </span >
+									<i class = "ti ti-chevron-right fs-4" ></i >
+								</a >
+								<ul aria-expanded = "false"
+                                    class = "collapse first-level base-level-line {% if active_tab in 'settings_academic_year,settings_term' %}show{% endif %}" >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'settings_academic_year' %}active{% endif %}"
+                                           href = "{% url 'school:academic-years' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Academic Years</span >
+                </span >
+										</a >
+									</li >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link {% if active_tab == 'settings_term' %}active{% endif %}"
+                                           href = "{% url 'school:academic-terms' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Academic Terms</span >
+                </span >
+										</a >
+									</li >
+									<li class = "sidebar-item" >
+										<a class = "sidebar-link" href = "{% url 'records:grade-setting' %}" >
+                <span class = "d-flex align-items-center" >
+                  <i class = "ti ti-point fs-4" ></i >
+                  <span class = "hide-menu ms-1" >Grading System</span >
+                </span >
+										</a >
+									</li >
+								</ul >
+							</li >
+
+                        {% endif %}
+                        <!-- Help & Support -->
+						<li class = "nav-small-cap mt-4" >
+							<iconify-icon icon = "solar:help-linear"
+                                          class = "nav-small-cap-icon fs-5 text-muted" ></iconify-icon >
+							<span class = "hide-menu fw-semibold text-uppercase" >Support</span >
+						</li >
+
+						<li class = "sidebar-item" >
+							<a class = "sidebar-link" href = "#" aria-expanded = "false" >
+            <span class = "d-flex align-items-center" >
+              <i class = "ti ti-help fs-5" ></i >
+              <span class = "hide-menu ms-2" >Help Center</span >
+            </span >
+							</a >
+						</li >
+
+						<li class = "sidebar-item" >
+							<a class = "sidebar-link" href = "#" aria-expanded = "false" >
+            <span class = "d-flex align-items-center" >
+              <i class = "ti ti-phone fs-5" ></i >
+              <span class = "hide-menu ms-2" >Contact Support</span >
+            </span >
+							</a >
+						</li >
+
+                        <!-- Quick Stats Card -->
+						{#        <li class="sidebar-item mt-4 d-none d-lg-block">#}
+						{#          <div class="card bg-light-info border-0">#}
+						{#            <div class="card-body p-3">#}
+						{#              <div class="text-center">#}
+						{#                <i class="ti ti-chart-line fs-6 text-info"></i>#}
+						{#                <h6 class="mt-2 mb-1 fw-semibold">Quick Stats</h6>#}
+						{#                <small class="text-muted">Today's Overview</small>#}
+						{#                <div class="mt-3">#}
+						{#                  <div class="d-flex justify-content-between align-items-center mb-2">#}
+						{#                    <small>Present:</small>#}
+						{#                    <span class="badge bg-success">85%</span>#}
+						{#                  </div>#}
+						{#                  <div class="d-flex justify-content-between align-items-center">#}
+						{#                    <small>Classes:</small>#}
+						{#                    <span class="badge bg-primary">12</span>#}
+						{#                  </div>#}
+						{#                </div>#}
+						{#              </div>#}
+						{#            </div>#}
+						{#          </div>#}
+						{#        </li>#}
+					</ul >
+				</nav >
+        <!-- End Sidebar navigation -->
+                </div >
+    <!-- End Sidebar scroll-->
+            {% endwith %}
+        {% endif %}
+	<style >
+		.left-sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #fff;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .brand-logo {
+            border-bottom: 1px solid #e9ecef;
+            background: rgba(102, 126, 234, 0.03);
+        }
+
+        .user-profile .card {
+            border: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-small-cap {
+            position: relative;
+            padding: 1rem 0 0.5rem 0 !important;
+            margin-top: 0.5rem;
+        }
+
+        .nav-small-cap:first-child {
+            margin-top: 0;
+            padding-top: 0.5rem !important;
+        }
+
+        .nav-small-cap .hide-menu {
+            font-size: 0.75rem;
+            color: #6c757d;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-item {
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-link {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-link:hover {
+            background: rgba(102, 126, 234, 0.08);
+            color: #667eea;
+        }
+
+        .sidebar-item.active > .sidebar-link,
+        .sidebar-link.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 3px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .sidebar-item.active > .sidebar-link:hover {
+            color: white;
+        }
+
+        .collapse.show {
+            background: rgba(102, 126, 234, 0.03);
+            border-radius: 8px;
+            margin-top: 0.25rem;
+            padding: 0.5rem 0;
+        }
+
+        .first-level .sidebar-link {
+            padding-left: 2.5rem;
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .logo-text h6 {
+            color: #667eea;
+        }
+
+        .ti-chevron-right {
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-item.active .ti-chevron-right {
+            transform: rotate(90deg);
+        }
+
+        .scroll-sidebar {
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .scroll-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .scroll-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .scroll-sidebar::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.3);
+            border-radius: 4px;
+        }
+
+        .scroll-sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(102, 126, 234, 0.5);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1199.98px) {
+            .left-sidebar {
+                width: 70px;
+                min-width: 70px;
+            }
+
+            .logo-text {
+                display: none !important;
+            }
+
+            .user-profile {
+                display: none !important;
+            }
+
+            .badge {
+                display: none !important;
+            }
+
+            .hide-menu {
+                display: none !important;
+            }
+
+            .nav-small-cap {
+                text-align: center;
+                padding: 0.5rem 0 !important;
+            }
+
+            .nav-small-cap .nav-small-cap-icon {
+                margin: 0;
+            }
+
+            .sidebar-link {
+                justify-content: center;
+                padding: 0.75rem;
+                text-align: center;
+            }
+
+            .sidebar-link i {
+                margin: 0 !important;
+            }
+
+            .ti-chevron-right {
+                display: none !important;
+            }
+
+            .first-level {
+                display: none !important;
+            }
+
+            .has-arrow {
+                cursor: default;
+            }
+
+            .brand-logo {
+                padding: 1rem 0.5rem;
+                justify-content: center;
+            }
+
+            .brand-logo img {
+                margin: 0;
+            }
+
+            .scroll-sidebar {
+                padding: 0 0.5rem;
+            }
+
+            .sidebar-item:last-child .card {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 991.98px) {
+            .left-sidebar {
+                position: fixed;
+                left: -270px;
+                width: 270px;
+                min-width: 270px;
+                z-index: 1050;
+                transition: left 0.3s ease;
+            }
+
+            .left-sidebar.show {
+                left: 0;
+            }
+
+            .logo-text {
+                display: block !important;
+            }
+
+            .user-profile {
+                display: block !important;
+            }
+
+            .badge {
+                display: inline-block !important;
+            }
+
+            .hide-menu {
+                display: inline !important;
+            }
+
+            .nav-small-cap {
+                text-align: left;
+                padding: 1rem 0 0.5rem 0 !important;
+            }
+
+            .sidebar-link {
+                justify-content: space-between;
+                padding: 0.75rem 1rem;
+                text-align: left;
+            }
+
+            .sidebar-link i {
+                margin-right: 0.5rem !important;
+            }
+
+            .ti-chevron-right {
+                display: block !important;
+            }
+
+            .first-level {
+                display: block !important;
+            }
+
+            .has-arrow {
+                cursor: pointer;
+            }
+
+            .brand-logo {
+                padding: 1rem;
+                justify-content: space-between;
+            }
+
+            .brand-logo img {
+                margin-right: 0.5rem;
+            }
+
+            .scroll-sidebar {
+                padding: 0 1rem;
+            }
+
+            .sidebar-item:last-child .card {
+                display: block !important;
+            }
+
+            /* Overlay for mobile */
+            body.sidebar-open::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 1040;
+            }
+        }
+
+        /* Tablet specific adjustments */
+        @media (min-width: 768px) and (max-width: 1199.98px) {
+            .left-sidebar:hover {
+                width: 270px;
+                min-width: 270px;
+                box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
+            }
+
+            .left-sidebar:hover .logo-text {
+                display: block !important;
+            }
+
+            .left-sidebar:hover .user-profile {
+                display: block !important;
+            }
+
+            .left-sidebar:hover .badge {
+                display: inline-block !important;
+            }
+
+            .left-sidebar:hover .hide-menu {
+                display: inline !important;
+            }
+
+            .left-sidebar:hover .nav-small-cap {
+                text-align: left;
+            }
+
+            .left-sidebar:hover .sidebar-link {
+                justify-content: space-between;
+                text-align: left;
+            }
+
+            .left-sidebar:hover .sidebar-link i {
+                margin-right: 0.5rem !important;
+            }
+
+            .left-sidebar:hover .ti-chevron-right {
+                display: block !important;
+            }
+
+            .left-sidebar:hover .first-level {
+                display: block !important;
+            }
+
+            .left-sidebar:hover .brand-logo {
+                justify-content: space-between;
+                padding: 1rem;
+            }
+
+            .left-sidebar:hover .scroll-sidebar {
+                padding: 0 1rem;
+            }
+
+            .left-sidebar:hover .sidebar-item:last-child .card {
+                display: block !important;
+            }
+        }
+	</style >
+
+	<script >
+		document.addEventListener('DOMContentLoaded', function () {
+            const sidebarToggler = document.getElementById('sidebarCollapse');
+            const sidebar = document.querySelector('.left-sidebar');
+            const body = document.body;
+
+            if(sidebarToggler && sidebar) {
+                sidebarToggler.addEventListener('click', function () {
+                    if(window.innerWidth <= 991.98) {
+                        sidebar.classList.toggle('show');
+                        body.classList.toggle('sidebar-open');
+                    }
+                });
+
+                // Close sidebar when clicking outside on mobile
+                document.addEventListener('click', function (e) {
+                    if(window.innerWidth <= 991.98) {
+                        if(!sidebar.contains(e.target) && !sidebarToggler.contains(e.target)) {
+                            sidebar.classList.remove('show');
+                            body.classList.remove('sidebar-open');
+                        }
+                    }
+                });
+
+                // Handle window resize
+                window.addEventListener('resize', function () {
+                    if(window.innerWidth > 991.98) {
+                        sidebar.classList.remove('show');
+                        body.classList.remove('sidebar-open');
+                    }
+                });
+            }
+
+            // Handle submenu toggles
+            const hasArrowLinks = document.querySelectorAll('.sidebar-link.has-arrow');
+            hasArrowLinks.forEach(function (link) {
+                link.addEventListener('click', function (e) {
+                    if(window.innerWidth > 991.98 && window.innerWidth <= 1199.98) {
+                        // Don't toggle submenus on tablet collapsed view
+                        return;
+                    }
+
+                    e.preventDefault();
+                    const parentItem = this.closest('.sidebar-item');
+                    const submenu = parentItem.querySelector('.first-level');
+                    const chevron = this.querySelector('.ti-chevron-right');
+
+                    if(submenu && chevron) {
+                        submenu.classList.toggle('show');
+                        parentItem.classList.toggle('active');
+
+                        // Close other open submenus
+                        const otherItems = document.querySelectorAll('.sidebar-item.active');
+                        otherItems.forEach(function (item) {
+                            if(item !== parentItem) {
+                                item.classList.remove('active');
+                                const otherSubmenu = item.querySelector('.first-level');
+                                if(otherSubmenu) {
+                                    otherSubmenu.classList.remove('show');
+                                }
+                            }
+                        });
+                    }
+                });
+            });
+        });
+	</script >
+</aside >

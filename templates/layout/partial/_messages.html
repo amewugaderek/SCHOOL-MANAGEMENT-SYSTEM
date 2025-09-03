@@ -1,0 +1,34 @@
+{% load static %}
+<!-- Messages -->
+{% load static %}
+
+<!-- Toast Container -->
+<div aria-live="polite" aria-atomic="true" class="position-fixed top-0 end-0 p-3" style="z-index: 1050; right: 15px; top: 15px;">
+    <div id="toast-container">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="toast align-items-center text-white bg-{{ message.tags }} border-0 shadow-sm fade show" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        {{ message }}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+
+<!-- Auto-dismiss Messages -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let toasts = document.querySelectorAll(".toast");
+        toasts.forEach(toast => {
+            let bsToast = new bootstrap.Toast(toast, { delay: 10000 }); // Auto-dismiss after 5 seconds
+            bsToast.show();
+        });
+    });
+</script>
+
+

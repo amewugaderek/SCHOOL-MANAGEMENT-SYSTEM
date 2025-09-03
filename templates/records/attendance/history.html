@@ -1,0 +1,165 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+    <div class="row-cols-1">
+        <div class="row flex-grow">
+            <div class="col-12 grid-margin stretch-card">
+                <div class="card card-rounded">
+                    <div class="card-body">
+                        <div class="d-sm-flex justify-content-between align-items-start">
+                            <div>
+                                <h4 class="card-title card-title-dash">Attendance Records</h4>
+                                <p class="card-subtitle card-subtitle-dash">Total
+                                    Pending : {{ attendance_records.count }}</p>
+                            </div>
+
+                        </div>
+                        <div class="mt-1">
+                            {% if attendance_records %}
+                                {% regroup attendance_records by date as records_by_date %}
+                                {% for day in records_by_date %}
+                                    {% with day_id=day.grouper|date:"Ymd" %}
+                                    <div class="mt-4">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <button type="button" class="btn btn-link p-0 text-decoration-none day-toggle" data-target="#day-{{ day_id }}" aria-expanded="false" aria-controls="day-{{ day_id }}">
+                                                <h5 class="mb-0 d-flex align-items-center">
+                                                    <i class="mdi mdi-calendar me-2"></i>
+                                                    <span class="day-label">{{ day.grouper|date:"D, M j, Y" }}</span>
+                                                    <i class="mdi mdi-chevron-right ms-2 toggle-icon"></i>
+                                                </h5>
+                                            </button>
+                                            <span class="badge bg-primary">{{ day.list|length }} record{{ day.list|length|pluralize }}</span>
+                                        </div>
+                                        <div id="day-{{ day_id }}" class="table-responsive mt-2 day-records" style="display: none;">
+                                            <table class="table select-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Fullname</th>
+                                                        <th>Class</th>
+                                                        <th>Term</th>
+                                                        <th>Status</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for records in day.list %}
+                                                        <tr>
+                                                            <td>{{ records.student.full_name }}</td>
+                                                            <td>{{ records.class_name }}</td>
+                                                            <td>{{ records.academic_term }}</td>
+                                                            <td>
+                                                                {% if records.status == 'PRESENT' %}
+                                                                    <span class="badge bg-success">{{ records.status }}</span>
+                                                                {% elif records.status == 'ABSENT' %}
+                                                                    <span class="badge bg-danger">{{ records.status }}</span>
+                                                                {% else %}
+                                                                    <span class="badge bg-warning text-dark">{{ records.status }}</span>
+                                                                {% endif %}
+                                                            </td>
+                                                        </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    {% endwith %}
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center py-4 text-muted">
+                                    <i class="mdi mdi-exclamation me-2"></i> No Attendance records found.
+                                </div>
+                            {% endif %}
+                        </div>
+
+                            <!-- Pagination -->
+                            {% if is_paginated %}
+                                <nav class="mt-3">
+                                    <ul class="pagination justify-content-center">
+                                        {% if page_obj.has_previous %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="?q={{ search_query }}&page=1">First</a>
+                                            </li>
+                                            <li class="page-item">
+                                                <a class="page-link"
+                                                   href="?q={{ search_query }}&page={{ page_obj.previous_page_number }}">Previous</a>
+                                            </li>
+                                        {% endif %}
+
+                                        <li class="page-item disabled">
+                                            <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                                        </li>
+
+                                        {% if page_obj.has_next %}
+                                            <li class="page-item">
+                                                <a class="page-link"
+                                                   href="?q={{ search_query }}&page={{ page_obj.next_page_number }}">Next</a>
+                                            </li>
+                                            <li class="page-item">
+                                                <a class="page-link"
+                                                   href="?q={{ search_query }}&page={{ page_obj.paginator.num_pages }}">Last</a>
+                                            </li>
+                                        {% endif %}
+                                    </ul>
+                                </nav>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const toggles = document.querySelectorAll('.day-toggle');
+        function closeAll() {
+            document.querySelectorAll('.day-records').forEach(el => { el.style.display = 'none'; });
+            document.querySelectorAll('.day-toggle').forEach(btn => {
+                btn.setAttribute('aria-expanded', 'false');
+                const icon = btn.querySelector('.toggle-icon');
+                if (icon) { icon.classList.remove('mdi-chevron-down'); icon.classList.add('mdi-chevron-right'); }
+            });
+        }
+        function openTarget(targetSelector) {
+            const container = document.querySelector(targetSelector);
+            if (container) {
+                closeAll();
+                container.style.display = '';
+                const btn = document.querySelector(`.day-toggle[data-target="${targetSelector}"]`);
+                if (btn) {
+                    btn.setAttribute('aria-expanded', 'true');
+                    const icon = btn.querySelector('.toggle-icon');
+                    if (icon) { icon.classList.remove('mdi-chevron-right'); icon.classList.add('mdi-chevron-down'); }
+                }
+                // scroll into view for better UX
+                container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+        toggles.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const target = this.getAttribute('data-target');
+                const expanded = this.getAttribute('aria-expanded') === 'true';
+                if (expanded) {
+                    // collapse
+                    const cont = document.querySelector(target);
+                    if (cont) cont.style.display = 'none';
+                    this.setAttribute('aria-expanded', 'false');
+                    const icon = this.querySelector('.toggle-icon');
+                    if (icon) { icon.classList.remove('mdi-chevron-down'); icon.classList.add('mdi-chevron-right'); }
+                    history.replaceState(null, '', location.pathname); // clear hash
+                } else {
+                    openTarget(target);
+                    // set URL hash to the day id without leading '#'
+                    if (target.startsWith('#')) {
+                        history.replaceState(null, '', `${location.pathname}${target}`);
+                    }
+                }
+            });
+        });
+        // Auto-open if hash present like #day-20250917
+        if (location.hash) {
+            openTarget(location.hash);
+        }
+    });
+</script>
+{% endblock %}

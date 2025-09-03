@@ -1,0 +1,131 @@
+{% extends 'website/layout/base.html' %}
+{% load static %}
+
+{% block title %} Contact - {{ school.name }}{% endblock %}
+
+{% block extra_css %}
+    <!-- Modernizr -->
+    <script src="{% static 'register/js/modernizr.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+    <div class="content-container">
+       
+        <!-- /loader_form -->
+
+        <!-- Contact Page Header -->
+        <div class="container-fluid py-5" style="background-color: #f8f9fa;">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-12 text-center">
+                        <h1 class="display-4 fw-bold mb-3" style="color: var(--primary-color);">
+                            <i class="fas fa-envelope me-2"></i>Contact {{ school.name | default:"School Management System" }}
+                        </h1>
+                        <p class="lead mb-0" style="color: #555;">
+                            We're here to help! Reach out with any questions or inquiries.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Content Section -->
+        <div class="container py-5">
+            <!-- Contact Form and Info -->
+            <div class="row mb-5">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <div class="contact-form" style="background-color: #f8f9fa; padding: 30px; border-radius: 8px;">
+                        <h2 class="fw-bold mb-4" style="color: var(--primary-color);"><i class="fas fa-paper-plane me-2"></i>Send Us a Message</h2>
+                        <form method="POST" action="#">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="name" class="form-label fw-bold" style="color: #333;">Name</label>
+                                <input type="text" class="form-control" id="name" name="name" placeholder="Your full name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-bold" style="color: #333;">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="Your email address" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="subject" class="form-label fw-bold" style="color: #333;">Subject</label>
+                                <input type="text" class="form-control" id="subject" name="subject" placeholder="What’s this about?" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="message" class="form-label fw-bold" style="color: #333;">Message</label>
+                                <textarea class="form-control" id="message" name="message" rows="5" placeholder="Your message" required></textarea>
+                            </div>
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-paper-plane me-2"></i>Send Message
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="contact-info" style="background-color: #f8f9fa; padding: 30px; border-radius: 8px;">
+                        <h2 class="fw-bold mb-4" style="color: var(--primary-color);"><i class="fas fa-info-circle me-2"></i>Contact Information</h2>
+                        <ul class="list-unstyled" style="font-size: 1rem; color: #555; line-height: 1.8;">
+                            <li>
+                                <i class="fas fa-map-marker-alt me-2" style="color: var(--primary-color);"></i>
+                                {{ school.address | default:"123 Education Lane, Accra, Ghana" }}
+                            </li>
+                            <li>
+                                <i class="fas fa-phone me-2" style="color: var(--primary-color);"></i>
+                                {{ school.landline | default:"(123) 456-7890" }}
+                            </li>
+                            <li>
+                                <i class="fas fa-envelope me-2" style="color: var(--primary-color);"></i>
+                                {{ school.email | default:"admissions@school.edu" }}
+                            </li>
+                            <li>
+                                <i class="fas fa-clock me-2" style="color: var(--primary-color);"></i>
+                                Office Hours: Mon-Fri, 8:00 AM - 4:00 PM
+                            </li>
+                        </ul>
+                        <div class="mt-4">
+                            <h5 class="fw-bold" style="color: #333;"><i class="fas fa-users me-2"></i>Follow Us</h5>
+                            <div class="d-flex gap-3">
+                                <a href="#" class="text-decoration-none"><i class="fa-brands fa-facebook-f fa-lg" style="color: var(--primary-color);"></i></a>
+                                <a href="#" class="text-decoration-none"><i class="fa-brands fa-x-twitter fa-lg" style="color: var(--primary-color);"></i></a>
+                                <a href="#" class="text-decoration-none"><i class="fa-brands fa-instagram fa-lg" style="color: var(--primary-color);"></i></a>
+                                <a href="#" class="text-decoration-none"><i class="fa-brands fa-linkedin-in fa-lg" style="color: var(--primary-color);"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map Placeholder -->
+            <div class="row mb-5">
+                <div class="col-lg-12">
+                    <div class="map-placeholder" style="background-color: #f8f9fa; padding: 30px; border-radius: 8px; text-align: center;">
+                        <h2 class="fw-bold mb-4" style="color: var(--primary-color);"><i class="fas fa-map me-2"></i>Find Us</h2>
+                        <div style="height: 300px; background-color: #e9ecef; border-radius: 8px;">
+                            <!-- Placeholder for Google Maps or static map image -->
+                            <p class="pt-5" style="color: #555;">Map integration coming soon. Visit us at {{ school.address | default:"123 Education Lane, Accra, Ghana" }}.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Call to Action -->
+            <div class="row justify-content-center">
+                <div class="col-lg-6 text-center">
+                    <h3 class="fw-bold mb-4" style="color: var(--primary-color);">Explore More</h3>
+                    <p style="font-size: 1rem; color: #555; line-height: 1.6;">
+                        Interested in joining our school? Start your application or learn about our programs.
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'website:admission_information' %}" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i>Apply Now
+                        </a>
+                        <a href="{% url 'website:about' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-info-circle me-2"></i>About Us
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% if emergency_contact %}
+<div class="card shadow mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h4 class="mb-0"><i class="bi bi-telephone-fill me-2"></i>Emergency Contact</h4>
+    </div>
+    <div class="card-body">
+        <p><strong>Name:</strong> {{ emergency_contact.name }}</p>
+        <p><strong>Relationship:</strong> {{ emergency_contact.relationship }}</p>
+        <p><strong>Phone:</strong> {{ emergency_contact.phone }}</p>
+        <p><strong>Address:</strong> {{ emergency_contact.address }}</p>
+    </div>
+</div>
+{% endif %}

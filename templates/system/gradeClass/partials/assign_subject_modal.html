@@ -1,0 +1,96 @@
+<div class="modal fade" id="assignSubjectModal" tabindex="-1" aria-labelledby="assignSubjectModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <div class="d-flex align-items-center">
+                    <i class="mdi mdi-book-plus fs-4 me-2"></i>
+                    <h5 class="modal-title mb-0" id="assignSubjectModalLabel">Assign Subjects to Class</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="assignSubjectForm" method="post" action="#">
+                <div class="modal-body">
+                <input type="hidden" id="gradeClassIdInput" name="grade_class_id">
+
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Select Subjects</label>
+                        <p class="text-muted small mb-3">Select subjects to assign to this class</p>
+
+                        <div class="input-group mb-3">
+                            <span class="input-group-text bg-light"><i class="mdi mdi-magnify"></i></span>
+                            <input type="text" class="form-control" id="subjectSearch" placeholder="Search subjects...">
+                        </div>
+
+                        <div class="border rounded p-2" style="max-height: 300px; overflow-y: auto;">
+                            <div class="row g-2" id="subjectSelect">
+                                {% for subject in available_subjects %}
+                                <div class="col-md-6">
+                                    <div class="form-check card card-hover h-100 m-0">
+                                        <input class="form-check-input position-absolute mt-2 ms-2"
+                                               type="checkbox"
+                                               value="{{ subject.id }}"
+                                               name="subjects"
+                                               id="subject_{{ subject.id }}"
+                                               {% if subject.id in assigned_subject_ids %}checked{% endif %}>
+                                        <label class="form-check-label card-body d-block ps-5 pt-2 pb-1 pe-2" for="subject_{{ subject.id }}">
+                                            <span class="d-block fw-medium text-truncate">{{ subject.name }}</span>
+                                            {% if subject.code %}
+                                            <small class="d-block text-muted text-truncate">{{ subject.code }}</small>
+                                            {% endif %}
+                                        </label>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <div class="col-12 text-center text-muted py-4">
+                                    No subjects available to assign
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 bg-light">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                        <i class="mdi mdi-close-circle-outline me-1"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        <i class="mdi mdi-content-save-check-outline me-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-hover:hover {
+        background-color: rgba(var(--bs-primary-rgb), 0.05);
+    }
+    .form-check-input {
+        width: 1.2em;
+        height: 1.2em;
+    }
+    .form-check-input:checked {
+        background-color: var(--bs-primary);
+        border-color: var(--bs-primary);
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Subject search functionality
+    const subjectSearch = document.getElementById('subjectSearch');
+    if (subjectSearch) {
+        subjectSearch.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const items = document.querySelectorAll('#subjectSelect .col-md-6');
+
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        });
+    }
+});
+</script>

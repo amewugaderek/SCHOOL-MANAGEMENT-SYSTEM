@@ -1,0 +1,217 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Fee Type Form -->
+                <div class="col-md-4 mb-4">
+                    <div class="card card-info shadow-sm">
+                        <div class="card-header bg-primary d-flex justify-content-between align-items-center py-3">
+                            <h5 class="card-title text-white mb-0">
+                                <span class="mdi {% if is_editing %}mdi-pencil{% else %}mdi-plus-circle{% endif %} mr-2"></span>
+                                {% if is_editing %}Edit Fee Type{% else %}Add Fee Type{% endif %}
+                            </h5>
+                            {% if is_editing %}
+                                <a href="{% url 'financial:fee_type' %}" class="btn btn-sm btn-light">
+                                    <span class="mdi mdi-plus mr-1"></span> New
+                                </a>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'financial:fee_type' %}">
+                                {% csrf_token %}
+                                {% if is_editing %}
+                                    <input type="hidden" name="edit_id" value="{{ edit_fee_type.id }}">
+                                {% endif %}
+
+                                <!-- Display Non-Field Errors -->
+                                {% if form.non_field_errors %}
+                                    <div class="alert alert-danger alert-dismissible fade show">
+                                        <span class="mdi mdi-alert-circle-outline mr-2"></span>
+                                        {{ form.non_field_errors }}
+                                        <button type="button" class="close" data-dismiss="alert">
+                                            <span class="mdi mdi-close"></span>
+                                        </button>
+                                    </div>
+                                {% endif %}
+
+                                {% for field in form %}
+                                    <div class="form-group mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label for="{{ field.id_for_label }}" class="form-label font-weight-bold">
+                                                {{ field.label }}
+                                            </label>
+                                            {% if field.help_text %}
+                                                <span class="badge badge-info badge-pill" data-toggle="tooltip"
+                                                      title="{{ field.help_text }}">
+                                                <span class="mdi mdi-information-outline"></span>
+                                            </span>
+                                            {% endif %}
+                                        </div>
+
+                                        {{ field }}
+
+                                        {% if field.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                <span class="mdi mdi-alert-circle mr-1"></span>
+                                                {{ field.errors }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+
+                                <div class="form-group mt-4">
+                                    <button type="submit" class="btn btn-primary btn-block py-2">
+                                        <span class="mdi {% if is_editing %}mdi-content-save{% else %}mdi-check-circle{% endif %} mr-2"></span>
+                                        {% if is_editing %}Update{% else %}Save{% endif %}
+                                    </button>
+                                    {% if is_editing %}
+                                        <a href="{% url 'financial:fee_type' %}"
+                                           class="btn btn-outline-secondary btn-block mt-2 py-2">
+                                            <span class="mdi mdi-close mr-2"></span> Cancel
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fee Type List -->
+                <div class="col-md-8 mb-4">
+                    <div class="card shadow">
+                        <div class="card-header bg-primary py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-white">
+                                <span class="mdi mdi-format-list-bulleted mr-2"></span>Fee Type List
+                            </h6>
+                            <span class="badge  badge-info">{{ fee_types.count }} item{{ fee_types.count|pluralize }}</span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="thead-light">
+                                    <tr>
+                                        <th style="width: 120px" class="text-center">Actions</th>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                        <th>Recurring</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for fee in fee_types %}
+                                        <tr {% if is_editing and edit_fee_type.id == fee.id %}class="table-info"{% endif %}>
+                                            <td class="text-center">
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="{% url 'financial:fee_type' %}?edit={{ fee.id }}"
+                                                       class="btn btn-primary btn-sm"
+                                                       title="Edit"
+                                                       data-toggle="tooltip">
+                                                        <span class="mdi mdi-pencil"></span>
+                                                    </a>
+                                                    <button class="btn btn-danger btn-sm"
+                                                            title="Delete"
+                                                            data-toggle="modal"
+                                                            data-target="#deleteModal-{{ fee.id }}">
+                                                        <span class="mdi mdi-delete"></span>
+                                                    </button>
+                                                </div>
+
+                                                <!-- Delete Confirmation Modal -->
+                                                <div class="modal fade" id="deleteModal-{{ fee.id }}" tabindex="-1">
+                                                    <div class="modal-dialog">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-danger text-white">
+                                                                <h5 class="modal-title">
+                                                                    <span class="mdi mdi-alert-circle-outline mr-2"></span>
+                                                                    Confirm Deletion
+                                                                </h5>
+                                                                <button type="button" class="close text-white"
+                                                                        data-dismiss="modal">
+                                                                    <span class="mdi mdi-close"></span>
+                                                                </button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <p>Are you sure you want to permanently delete
+                                                                    <strong>"{{ fee.name }}"</strong>?</p>
+                                                                <p class="text-muted small">This action cannot be
+                                                                    undone.</p>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary"
+                                                                        data-dismiss="modal">
+                                                                    <span class="mdi mdi-close mr-1"></span> Cancel
+                                                                </button>
+                                                                <form method="post" action="#">
+                                                                    {% csrf_token %}
+                                                                    <button type="submit" class="btn btn-danger">
+                                                                        <span class="mdi mdi-delete mr-1"></span> Delete
+                                                                    </button>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="font-weight-bold">{{ fee.name }}</td>
+                                            <td>
+                                                {% if fee.description %}
+                                                    <span class="text-muted">{{ fee.description|truncatechars:40 }}</span>
+                                                {% else %}
+                                                    <span class="text-muted font-italic">—</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                    <span class="badge badge-{% if fee.is_recurring %}success{% else %}info{% endif %}">
+                                                        <span class="mdi {% if fee.is_recurring %}mdi-repeat{% else %}mdi-close-thick{% endif %} mr-1"></span>
+                                                        {{ fee.is_recurring|yesno:"Yes,No" }}
+                                                    </span>
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="4" class="text-center py-4">
+                                                <div class="d-flex flex-column align-items-center text-muted">
+                                                    <span class="mdi mdi-inbox-outline mdi-48px mb-3"></span>
+                                                    <h5>No fee types found</h5>
+                                                    <p class="mb-3">Get started by adding your first fee type</p>
+                                                    <a href="{% url 'financial:fee_type' %}"
+                                                       class="btn btn-sm btn-primary">
+                                                        <span class="mdi mdi-plus mr-2"></span>Add Fee Type
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        $(function () {
+            // Initialize tooltips
+            $('[data-toggle="tooltip"]').tooltip({
+                trigger: 'hover'
+            });
+
+            // Add consistent form control styling
+            $('input:not([type="checkbox"]):not([type="radio"]), select, textarea').addClass('form-control');
+
+            // Add focus styling
+            $('input, select, textarea').focus(function () {
+                $(this).parent().addClass('focused');
+            }).blur(function () {
+                $(this).parent().removeClass('focused');
+            });
+        });
+    </script>
+{% endblock %}
+

@@ -1,0 +1,773 @@
+<!-- templates/students/student_detail.html -->
+{% extends 'layout/base.html' %}
+
+{% block content %}
+    <div class="col-12 grid-margin">
+        <div class="card shadow-lg">
+            <!-- Header Section -->
+            <div class="card-header bg-primary text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 class="h4 mb-0">
+                        <i class="mdi mdi-account-school me-2"></i>
+                        Student Profile: {{ student.get_full_name }}
+                    </h2>
+                    <div>
+                        <a href="#" class="btn btn-light btn-sm">
+                            <i class="mdi mdi-pencil me-1"></i>Edit
+                        </a>
+                        <a href="{% url 'profile:student-list' %}" class="btn btn-outline-light btn-sm">
+                            <i class="mdi mdi-arrow-left me-1"></i>Back
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <!-- Main Content -->
+            <div class="card-body">
+                <div class="row">
+                    <!-- Left Column - Profile Info -->
+                    <div class="col-md-4">
+                        <!-- Profile Card -->
+                        <div class="card mb-4">
+                            <div class="card-body text-center">
+                                <!-- Profile Picture -->
+                                <div class="mb-3">
+                                    {% if student.profile_pic %}
+                                        <img src="{{ student.profile_pic.url }}"
+                                             class="img-thumbnail rounded-circle"
+                                             width="150" height="150"
+                                             alt="{{ student.get_full_name }}">
+                                    {% else %}
+                                        <div class="profile-placeholder rounded-circle d-flex align-items-center justify-content-center mx-auto"
+                                             style="width:150px; height:150px; background-color:#f0f0f0;">
+                                            <i class="mdi mdi-account-outline"
+                                               style="font-size: 4rem; color: #ccc;"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Basic Info -->
+                                <h4 class="mb-1">{{ student.get_full_name }}</h4>
+                                <p class="text-muted mb-3">Admission
+                                    ID: {{ student.admission.admission_number|default:"-" }}</p>
+
+                                <div class="text-start">
+                                    <p class="mb-2">
+                                        <i class="mdi mdi-calendar text-primary me-2"></i>
+                                        <strong>Date of Birth:</strong> {{ student.date_of_birth|date:"F j, Y" }}
+                                    </p>
+                                    <p class="mb-2">
+                                        <i class="mdi mdi-gender-male-female text-primary me-2"></i>
+                                        <strong>Gender:</strong> {{ student.get_gender_display }}
+                                    </p>
+                                    <p class="mb-0">
+                                        <i class="mdi mdi-flag text-primary me-2"></i>
+                                        <strong>Nationality:</strong> {{ student.nationality|default:"Not specified" }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status Card -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white py-2">
+                                <h5 class="mb-0">Academic Status</h5>
+                            </div>
+                            <div class="card-body py-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong>Admission Status:</strong>
+                                    <span class="badge bg-{% if student.is_admitted %}success{% else %}warning{% endif %}">
+                            {% if student.is_admitted %}Admitted{% else %}Pending{% endif %}
+                        </span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong>Approval Date:</strong>
+                                    <span>
+                            {% if student.admission and student.admission.approval_date %}
+                                {{ student.admission.approval_date|date:"M j, Y" }}
+                            {% else %}
+                                Not approved
+                            {% endif %}
+                        </span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong>Application Status:</strong>
+                                    <span class="badge bg-{% if student.admission and student.admission.status == 'APPROVED' %}success{% elif student.admission and student.admission.status == 'REJECTED' %}danger{% else %}warning{% endif %}">
+                            {% if student.admission %}{{ student.admission.get_status_display }}{% else %}N/A{% endif %}
+                        </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column - Detailed Info -->
+                    <div class="col-md-8">
+                        <!-- Class Enrollment -->
+                        <div class="card mb-4 border-success">
+                            <!-- Card Header -->
+                            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <i class="mdi mdi-school me-2 fs-4"></i>
+                                    <h5 class="mb-0">Class Enrollment</h5>
+                                </div>
+                                {% if enrolled_classes %}
+                                    <span class="badge bg-white text-success">
+            {{ enrolled_classes.get_grade_display }}
+        </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Card Body -->
+                            <div class="card-body">
+                                {% if enrolled_classes %}
+                                    <!-- Class Information -->
+                                    <div class="row mb-4">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <h6 class="d-flex align-items-center text-success">
+                                                    <i class="mdi mdi-google-classroom me-2"></i>
+                                                    Class Details
+                                                </h6>
+                                                <div class="ps-4">
+                                                    <div class="d-flex mb-2">
+                                                        <span class="text-muted me-2"
+                                                              style="width: 120px;">Class:</span>
+                                                        <strong>{{ enrolled_classes.class_name }}</strong>
+                                                    </div>
+                                                    <div class="d-flex mb-2">
+                                                        <span class="text-muted me-2"
+                                                              style="width: 120px;">Grade Level:</span>
+                                                        <strong>{{ enrolled_classes.get_grade_display }}</strong>
+                                                    </div>
+                                                    <div class="d-flex mb-2">
+                                                        <span class="text-muted me-2"
+                                                              style="width: 120px;">Teacher:</span>
+                                                        <strong>
+                                                            {% if enrolled_classes.class_teacher %}
+                                                                {{ enrolled_classes.class_teacher.get_full_name }}
+                                                            {% else %}
+                                                                <span class="text-muted">Not assigned</span>
+                                                            {% endif %}
+                                                        </strong>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <h6 class="d-flex align-items-center text-success">
+                                                <i class="mdi mdi-calendar-check me-2"></i>
+                                                Enrollment Details
+                                            </h6>
+                                            <div class="ps-4">
+                                                <div class="d-flex mb-2">
+                                                    <span class="text-muted me-2" style="width: 120px;">Enrolled:</span>
+                                                    <strong>{{ enrolled_classes.enrollment_date|date:"M j, Y" }}</strong>
+                                                </div>
+                                                <div class="d-flex mb-2">
+                                                    <span class="text-muted me-2" style="width: 120px;">Status:</span>
+                                                    <span class="badge bg-success">Active</span>
+                                                </div>
+                                                <div class="d-flex">
+                                                    <span class="text-muted me-2" style="width: 120px;">Room:</span>
+                                                    <strong>{{ enrolled_classes.classroom|default:"Not assigned" }}</strong>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Subject Information -->
+                                    <div class="mb-3">
+                                        <h6 class="d-flex align-items-center text-success mb-3">
+                                            <i class="mdi mdi-book-open-variant me-2"></i>
+                                            Primary Subject
+                                        </h6>
+                                        <div class="card bg-light">
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <div class="d-flex align-items-center mb-2">
+                                                            <i class="mdi mdi-bookmark-outline text-muted me-2"></i>
+                                                            <strong>Subject:</strong>
+                                                            <span class="ms-2">{{ enrolled_classes.primary_subject|default:"Not specified" }}</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="d-flex align-items-center mb-2">
+                                                            <i class="mdi mdi-account-outline text-muted me-2"></i>
+                                                            <strong>Teacher:</strong>
+                                                            <span class="ms-2">
+                                        {% if enrolled_classes.subject_teacher %}
+                                            {{ enrolled_classes.subject_teacher.get_full_name }}
+                                        {% else %}
+                                            <span class="text-muted">Not assigned</span>
+                                        {% endif %}
+                                    </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="d-flex align-items-center mb-2">
+                                                            <i class="mdi mdi-clock-outline text-muted me-2"></i>
+                                                            <strong>Schedule:</strong>
+                                                            <span class="ms-2">{{ enrolled_classes.schedule|default:"Mon-Fri 8:00-14:00" }}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Performance Summary -->
+                                    <div class="bg-light p-3 rounded">
+                                        <h6 class="d-flex align-items-center text-success mb-3">
+                                            <i class="mdi mdi-chart-line me-2"></i>
+                                            Performance Summary
+                                        </h6>
+                                        <div class="row text-center">
+                                            <div class="col-md-3 border-end">
+                                                <p class="mb-1 text-muted small">Overall Grade</p>
+                                                <h3 class="mb-0 text-success">B+</h3>
+                                            </div>
+                                            <div class="col-md-3 border-end">
+                                                <p class="mb-1 text-muted small">Attendance</p>
+                                                <h3 class="mb-0 text-success">94%</h3>
+                                            </div>
+                                            <div class="col-md-3 border-end">
+                                                <p class="mb-1 text-muted small">Assignments</p>
+                                                <h3 class="mb-0 text-success">18/20</h3>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <p class="mb-1 text-muted small">Participation</p>
+                                                <h3 class="mb-0 text-success">A-</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                {% else %}
+                                    <!-- Empty State -->
+                                    <div class="text-center py-4">
+                                        <div class="mb-3">
+                                            <i class="mdi mdi-school-outline text-muted" style="font-size: 3rem;"></i>
+                                        </div>
+                                        <h5 class="text-muted mb-2">Not Currently Enrolled</h5>
+                                        <p class="text-muted mb-3">This student is not enrolled in any classes for the
+                                            current term.</p>
+                                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#enrollClassModal">
+                                            <i class="mdi mdi-plus me-1"></i> Enroll in Class
+                                        </button>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Card Footer -->
+                            {% if enrolled_classes %}
+                                <div class="card-footer bg-light d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="mdi mdi-update me-1"></i>
+                                        Last updated: {{ enrolled_classes.updated_at|date:"M j, Y" }}
+                                    </small>
+                                    <div>
+                                        <a href="#" class="btn btn-sm btn-outline-success me-2">
+                                            <i class="mdi mdi-printer me-1"></i> Print Details
+                                        </a>
+                                        <a href="#" class="btn btn-sm btn-success">
+                                            <i class="mdi mdi-pencil me-1"></i> Edit Enrollment
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Additional Information Tabs -->
+                        <div class="card">
+                            <div class="card-header bg-white border-bottom">
+                                <ul class="nav nav-tabs card-header-tabs" id="studentTabs" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link active" id="personal-tab" data-bs-toggle="tab"
+                                                data-bs-target="#personal" type="button" role="tab">
+                                            <i class="mdi mdi-face-man-profile me-1"></i>Personal
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="contact-tab" data-bs-toggle="tab"
+                                                data-bs-target="#contact" type="button" role="tab">
+                                            <i class="mdi mdi-contacts me-1"></i>Contact
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="emergency-tab" data-bs-toggle="tab"
+                                                data-bs-target="#emergency" type="button" role="tab">
+                                            <i class="mdi mdi-alert-circle me-1"></i>Emergency
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="medical-tab" data-bs-toggle="tab"
+                                                data-bs-target="#medical" type="button" role="tab">
+                                            <i class="mdi mdi-medical-bag me-1"></i>Medical
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="pickup-tab" data-bs-toggle="tab"
+                                                data-bs-target="#pickup" type="button" role="tab">
+                                            <i class="mdi mdi-account-arrow-right me-1"></i>Pick Up
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="documents-tab" data-bs-toggle="tab"
+                                                data-bs-target="#documents" type="button" role="tab">
+                                            <i class="mdi mdi-file-document me-1"></i>Documents
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="card-body">
+                                <div class="tab-content pt-2" id="studentTabsContent">
+                                    <!-- Personal Info Tab -->
+                                    <div class="tab-pane fade show active" id="personal" role="tabpanel">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <h6 class="mb-3 border-bottom pb-2">Personal Information</h6>
+                                                <div class="mb-3">
+                                                    <label class="text-muted small mb-1">First Name:</label>
+                                                    <p>{{ student.first_name }}</p>
+                                                </div>
+                                                {% if student.middle_name %}
+                                                    <div class="mb-3">
+                                                        <label class="text-muted small mb-1">Middle Name:</label>
+                                                        <p>{{ student.middle_name }}</p>
+                                                    </div>
+                                                {% endif %}
+                                                <div class="mb-3">
+                                                    <label class="text-muted small mb-1">Last Name:</label>
+                                                    <p>{{ student.last_name }}</p>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="text-muted small mb-1">Date of Birth:</label>
+                                                    <p>{{ student.date_of_birth|date:"F j, Y" }}</p>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label class="text-muted small mb-1">Nationality:</label>
+                                                    <p>{{ student.nationality }}</p>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="text-muted small mb-1">Religion:</label>
+                                                    <p>{{ student.religion|default:"Not specified" }}</p>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="text-muted small mb-1">Language Spoken:</label>
+                                                    <p>{{ student.language_spoken|default:"Not specified" }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Contact Info Tab -->
+                                    <div class="tab-pane fade" id="contact" role="tabpanel">
+                                        {% if student.guardians.all %}
+                                            {% for guardian in student.guardians.all %}
+                                                <div class="row mb-4">
+                                                    <div class="col-md-6">
+                                                        <h6 class="mb-3 border-bottom pb-2">
+                                                            Guardian {{ forloop.counter }}</h6>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Name:</label>
+                                                            <p>{{ guardian.name }}</p>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Relationship:</label>
+                                                            <p>{{ guardian.relationship|default:"Not specified" }}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6 class="mb-3 border-bottom pb-2">Contact Details</h6>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Phone:</label>
+                                                            <p>{{ guardian.phone }}</p>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Email:</label>
+                                                            <p>{{ guardian.email|default:"Not provided" }}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Address:</label>
+                                                            <p>{{ guardian.address|linebreaksbr|default:"Not provided" }}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        {% else %}
+                                            <div class="alert alert-info py-2">
+                                                <i class="mdi mdi-information-outline me-2"></i>
+                                                No guardian information available for this student.
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Emergency Info Tab -->
+                                    <div class="tab-pane fade" id="emergency" role="tabpanel">
+                                        {% if student.emergency_contacts.all %}
+                                            {% for contact in student.emergency_contacts.all %}
+                                                <div class="row mb-4">
+                                                    <div class="col-md-6">
+                                                        <h6 class="mb-3 border-bottom pb-2">Emergency
+                                                            Contact {{ forloop.counter }}</h6>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Name:</label>
+                                                            <p>{{ contact.name }}</p>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Relationship:</label>
+                                                            <p>{{ contact.relationship }}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6 class="mb-3 border-bottom pb-2">Contact Details</h6>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Phone:</label>
+                                                            <p>{{ contact.phone }}</p>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Alternative
+                                                                Phone:</label>
+                                                            <p>{{ contact.alternative_phone|default:"Not provided" }}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Address:</label>
+                                                            <p>{{ contact.address|linebreaksbr|default:"Not provided" }}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        {% else %}
+                                            <div class="alert alert-info py-2">
+                                                <i class="mdi mdi-information-outline me-2"></i>
+                                                No emergency contacts available for this student.
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Medical Info Tab -->
+                                    <div class="tab-pane fade" id="medical" role="tabpanel">
+                                        {% if student.medical_conditions.all %}
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <h6 class="mb-3 border-bottom pb-2">Health Information</h6>
+                                                    {% for condition in student.medical_conditions.all %}
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Condition:</label>
+                                                            <p>{{ condition.name }}</p>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Severity:</label>
+                                                            <p>{{ condition.get_severity_display }}</p>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Notes:</label>
+                                                            <p>{{ condition.notes|default:"No additional notes" }}</p>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <h6 class="mb-3 border-bottom pb-2">Additional Information</h6>
+                                                    <div class="mb-3">
+                                                        <label class="text-muted small mb-1">Allergies:</label>
+                                                        <p>{{ student.allergies|default:"None" }}</p>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="text-muted small mb-1">Blood Type:</label>
+                                                        <p>{{ student.blood_type|default:"Unknown" }}</p>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="text-muted small mb-1">Special Needs:</label>
+                                                        <p>{{ student.special_needs|default:"None" }}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% else %}
+                                            <div class="alert alert-info py-2">
+                                                <i class="mdi mdi-information-outline me-2"></i>
+                                                No medical information available for this student.
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Pickup Person Info Tab -->
+                                    <div class="tab-pane fade" id="pickup" role="tabpanel">
+                                        {% if student.pickup_persons.all %}
+                                            {% for person in student.pickup_persons.all %}
+                                                <div class="row mb-4">
+                                                    <div class="col-md-6">
+                                                        <h6 class="mb-3 border-bottom pb-2">Authorized Pickup
+                                                            Person {{ forloop.counter }}</h6>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Name:</label>
+                                                            <p>{{ person.name }}</p>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Relationship:</label>
+                                                            <p>{{ person.relationship }}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6 class="mb-3 border-bottom pb-2">Contact Details</h6>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">Phone:</label>
+                                                            <p>{{ person.phone }}</p>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">ID Type:</label>
+                                                            <p>{{ person.get_id_type_display }}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <div class="mb-3">
+                                                            <label class="text-muted small mb-1">ID Number:</label>
+                                                            <p>{{ person.id_number }}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        {% else %}
+                                            <div class="alert alert-info py-2">
+                                                <i class="mdi mdi-information-outline me-2"></i>
+                                                No authorized pickup persons for this student.
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Documents Tab -->
+                                    <div class="tab-pane fade" id="documents" role="tabpanel">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <h6 class="mb-3 border-bottom pb-2">Required Documents</h6>
+                                                <div class="list-group list-group-flush">
+                                                    <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-0">
+                                                        <div>
+                                                            <i class="mdi mdi-file-document-outline text-primary me-2"></i>
+                                                            Birth Certificate
+                                                        </div>
+                                                        {% if student.birth_certificate %}
+                                                            <a href="{{ student.birth_certificate.url }}"
+                                                               class="btn btn-sm btn-outline-primary" download>
+                                                                <i class="mdi mdi-download me-1"></i>Download
+                                                            </a>
+                                                        {% else %}
+                                                            <span class="badge bg-danger">Missing</span>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-0">
+                                                        <div>
+                                                            <i class="mdi mdi-hospital-box text-primary me-2"></i>
+                                                            Medical Report
+                                                        </div>
+                                                        {% if student.medical_report %}
+                                                            <a href="{{ student.medical_report.url }}"
+                                                               class="btn btn-sm btn-outline-primary" download>
+                                                                <i class="mdi mdi-download me-1"></i>Download
+                                                            </a>
+                                                        {% else %}
+                                                            <span class="badge bg-danger">Missing</span>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-0">
+                                                        <div>
+                                                            <i class="mdi mdi-card-account-details text-primary me-2"></i>
+                                                            NHIS Card
+                                                        </div>
+                                                        {% if student.nhis_card %}
+                                                            <a href="{{ student.nhis_card.url }}"
+                                                               class="btn btn-sm btn-outline-primary" download>
+                                                                <i class="mdi mdi-download me-1"></i>Download
+                                                            </a>
+                                                        {% else %}
+                                                            <span class="badge bg-danger">Missing</span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6 class="mb-3 border-bottom pb-2">Additional Documents</h6>
+                                                <div class="list-group list-group-flush">
+                                                    <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-0">
+                                                        <div>
+                                                            <i class="mdi mdi-school text-primary me-2"></i>
+                                                            Previous School Report
+                                                        </div>
+                                                        {% if student.previous_school_report %}
+                                                            <a href="{{ student.previous_school_report.url }}"
+                                                               class="btn btn-sm btn-outline-primary" download>
+                                                                <i class="mdi mdi-download me-1"></i>Download
+                                                            </a>
+                                                        {% else %}
+                                                            <span class="badge bg-warning text-dark">Not provided</span>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-0">
+                                                        <div>
+                                                            <i class="mdi mdi-file-image text-primary me-2"></i>
+                                                            Passport Photo
+                                                        </div>
+                                                        {% if student.passport_photo %}
+                                                            <a href="{{ student.passport_photo.url }}"
+                                                               class="btn btn-sm btn-outline-primary" download>
+                                                                <i class="mdi mdi-download me-1"></i>Download
+                                                            </a>
+                                                        {% else %}
+                                                            <span class="badge bg-warning text-dark">Not provided</span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enroll in Class Modal -->
+    <div class="modal fade" id="enrollClassModal" tabindex="-1" aria-labelledby="enrollClassModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="enrollClassModalLabel">Enroll {{ student.get_full_name }} in a Class</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="enrollClassForm">
+                        {% csrf_token %}
+                        <input type="hidden" id="student_id" value="{{ student.id }}">
+                        <div class="mb-3">
+                            <label for="grade_class_id" class="form-label">Select Class</label>
+                            <select id="grade_class_id" class="form-select" required>
+                                <option value="" selected disabled>Choose a class...</option>
+                                {% for gc in available_classes %}
+                                    <option value="{{ gc.id }}">{{ gc.class_name }} ({{ gc.get_grade_display }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </form>
+                    <div class="alert alert-danger d-none" id="enrollError"></div>
+                    <div class="alert alert-success d-none" id="enrollSuccess"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" id="btnEnrollSubmit" class="btn btn-success">Enroll</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            function getCsrfToken() {
+                const el = document.querySelector('#enrollClassForm input[name="csrfmiddlewaretoken"]');
+                return el ? el.value : '';
+            }
+
+            function show(el, text) {
+                if (!el) return;
+                if (text) el.textContent = text;
+                el.classList.remove('d-none');
+            }
+
+            function hide(el) {
+                if (!el) return;
+                el.classList.add('d-none');
+                el.textContent = '';
+            }
+
+            const submitBtn = document.getElementById('btnEnrollSubmit');
+            const errorBox = document.getElementById('enrollError');
+            const successBox = document.getElementById('enrollSuccess');
+
+            if (submitBtn) {
+                submitBtn.addEventListener('click', async function () {
+                    hide(errorBox); hide(successBox);
+                    const studentId = document.getElementById('student_id').value;
+                    const gradeClassId = document.getElementById('grade_class_id').value;
+
+                    if (!gradeClassId) {
+                        show(errorBox, 'Please select a class.');
+                        return;
+                    }
+
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Enrolling...';
+                    try {
+                        const resp = await fetch('{% url "profile:student-enroll" %}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCsrfToken()
+                            },
+                            body: JSON.stringify({ student_id: studentId, grade_class_id: gradeClassId })
+                        });
+                        const data = await resp.json();
+                        if (!resp.ok) {
+                            throw new Error(data.error || 'Enrollment failed');
+                        }
+                        show(successBox, data.message || 'Enrolled successfully.');
+                        // Reload to reflect new enrollment
+                        setTimeout(function(){ window.location.reload(); }, 800);
+                    } catch (e) {
+                        show(errorBox, e.message);
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Enroll';
+                    }
+                });
+            }
+        })();
+    </script>
+{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .profile-placeholder {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+        }
+
+        .card-header {
+            padding: 0.75rem 1.25rem;
+        }
+
+        .nav-tabs .nav-link {
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+        }
+
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #6c757d;
+        }
+
+        .list-group-item {
+            border-left: none;
+            border-right: none;
+        }
+
+        .border-bottom {
+            border-bottom: 1px solid #e9ecef !important;
+        }
+
+        .text-muted.small {
+            font-size: 0.8rem;
+        }
+    </style>
+{% endblock %}

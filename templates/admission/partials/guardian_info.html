@@ -1,0 +1,14 @@
+{% if guardian %}
+<div class="card shadow mb-4">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0"><i class="bi bi-people-fill me-2"></i>Guardian Information</h4>
+    </div>
+    <div class="card-body">
+        <p><strong>Name:</strong> {{ guardian.name }}</p>
+        <p><strong>Relationship:</strong> {{ guardian.relationship }}</p>
+        <p><strong>Phone:</strong> {{ guardian.phone }}</p>
+        <p><strong>Email:</strong> {{ guardian.email }}</p>
+        <p><strong>Address:</strong> {{ guardian.address }}</p>
+    </div>
+</div>
+{% endif %}

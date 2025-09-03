@@ -1,0 +1,27 @@
+<div class="card shadow mb-4">
+    <div class="card-header bg-success text-white">
+        <h4 class="mb-0"><i class="bi bi-person-fill me-2"></i>Student Information</h4>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>First Name:</strong> {{ student.first_name }}</p>
+                <p><strong>Middle Name:</strong> {{ student.middle_name|default:"N/A" }}</p>
+                <p><strong>Last Name:</strong> {{ student.last_name }}</p>
+                <p><strong>Date of Birth:</strong> {{ student.date_of_birth }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Gender:</strong> {{ student.gender }}</p>
+                <p><strong>Nationality:</strong> {{ student.nationality }}</p>
+                <p><strong>Class:</strong> {{ admission.class_name }}</p>
+                <p><strong>Previous School:</strong> {{ student.previous_school|default:"N/A" }}</p>
+            </div>
+        </div>
+        {% if student.profile_pic %}
+        <div class="mt-3">
+            <strong>Profile Picture:</strong><br>
+            <img src="{{ student.profile_pic.url }}" alt="Profile" class="img-thumbnail" style="max-width: 200px;">
+        </div>
+        {% endif %}
+    </div>
+</div>

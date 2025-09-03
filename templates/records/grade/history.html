@@ -1,0 +1,212 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-vh-100  p-4">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="mb-5">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <a href="{% url 'records:grade-entry' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Back to Grade Entry
+                </a>
+            </div>
+            <h1 class="fw-bold text-dark">Grade History</h1>
+            <p class="text-muted mt-1">View and manage all previously entered grades</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-1">Filters</h5>
+                <p class="card-subtitle text-muted">Filter grade history by various criteria</p>
+            </div>
+            <div class="card-body">
+                <!-- Filters -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-1">Filters</h5>
+        <p class="card-subtitle text-muted">Filter grade history by various criteria</p>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-6 col-lg-3">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="mdi mdi-magnify"></i></span>
+                    <input type="text" class="form-control" name="search" 
+                           value="{{ search_term }}" placeholder="Search students...">
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-2">
+                <select class="form-select" name="course">
+                    <option value="all" {% if selected_course == 'all' %}selected{% endif %}>All Courses</option>
+                    {% for course in courses %}
+                        <option value="{{ course.id }}" {% if course.id == selected_course %}selected{% endif %}>
+                            {{ course.subject.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-6 col-lg-2">
+                <select class="form-select" name="grade_type">
+                    <option value="all" {% if selected_grade_type == 'all' %}selected{% endif %}>All Types</option>
+                    {% for type in grade_types %}
+                        <option value="{{ type }}" {% if type == selected_grade_type %}selected{% endif %}>
+                            {{ type }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-6 col-lg-2">
+                <select class="form-select" name="date_filter">
+                    <option value="all" {% if date_filter == 'all' %}selected{% endif %}>All Dates</option>
+                    <option value="today" {% if date_filter == 'today' %}selected{% endif %}>Today</option>
+                    <option value="week" {% if date_filter == 'week' %}selected{% endif %}>This Week</option>
+                    <option value="month" {% if date_filter == 'month' %}selected{% endif %}>This Month</option>
+                </select>
+            </div>
+            
+            <div class="col-md-6 col-lg-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="mdi mdi-filter me-1"></i> Apply Filters
+                </button>
+                <a href="?" class="btn btn-outline-secondary">
+                    <i class="mdi mdi-refresh me-1"></i> Reset
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+            </div>
+        </div>
+
+        <!-- Grade History Table -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-1">Grade Entries ({{ grade_history|length }})</h5>
+                <p class="card-subtitle text-muted">All grade entries matching your filters</p>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th>Grade Type</th>
+                                <th class="text-center">Score</th>
+                                <th class="text-center">Percentage</th>
+                                <th class="text-center">Letter Grade</th>
+                                <th>Date Entered</th>
+                                <th>Comments</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in grade_history %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ entry.student_name }}</div>
+                                    <div class="small text-muted">{{ entry.student_id }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark">{{ entry.course }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ entry.grade_type }}</span>
+                                </td>
+                                <td class="text-center">
+                                    {{ entry.score }}/{{ entry.max_score }}
+                                </td>
+                                <td class="text-center">
+                                    <span class="fw-semibold {% if entry.percentage >= 90 %}text-success{% elif entry.percentage >= 80 %}text-primary{% elif entry.percentage >= 70 %}text-warning{% else %}text-danger{% endif %}">
+                                        {{ entry.percentage }}%
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge {% if entry.percentage >= 90 %}bg-success{% elif entry.percentage >= 80 %}bg-primary{% elif entry.percentage >= 70 %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ entry.letter_grade }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div>{{ entry.date_entered }}</div>
+                                    <div class="small text-muted">{{ entry.entered_by }}</div>
+                                </td>
+                                <td>
+                                    <div class="small text-muted text-truncate" style="max-width: 150px;">
+                                        {{ entry.comments|default:"No comments" }}
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="#" class="btn btn-outline-primary" title="View">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-outline-secondary" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-outline-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center py-4 text-muted">
+                                    No grade entries found matching your criteria.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Statistics -->
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2 text-muted">Total Entries</h6>
+                        <h3 class="card-title">{{ stats.total_entries }}</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2 text-muted">Average Score</h6>
+                        <h3 class="card-title text-primary">{{ stats.avg_score }}%</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2 text-muted">Passing Grades</h6>
+                        <h3 class="card-title text-success">{{ stats.passing_grades }}</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2 text-muted">Recent Entries</h6>
+                        <h3 class="card-title text-info">{{ stats.recent_entries }}</h3>
+                        <p class="card-text small text-muted">This week</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,920 @@
+{% extends 'layout/base.html' %}
+
+{% block extra_css %}
+    <style>
+        /* Beautiful Tab Styling */
+        .nav-tabs {
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .nav-tabs .nav-link {
+            font-weight: 500;
+            border: none;
+            padding: 12px 24px;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+            margin-right: 8px;
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: #495057;
+            background-color: #e9ecef;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #fff;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            border-bottom: 3px solid #4a00e0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .nav-tabs .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #4a00e0;
+        }
+
+        .nav-tabs .nav-link i {
+            margin-right: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tabs .nav-link.active i {
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        /* Tab content styling */
+        .tab-content {
+            padding: 25px;
+            background-color: #fff;
+            border: 1px solid #e9ecef;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Card styling */
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 600;
+            border-radius: 10px 10px 0 0 !important;
+            padding: 15px 20px;
+        }
+
+        /* List group items */
+        .list-group-item {
+            border-left: none;
+            border-right: none;
+            padding: 15px 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        .list-group-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Table styling */
+        .table th {
+            font-weight: 500;
+            color: #6c757d;
+            border-top: none;
+        }
+
+        .table td {
+            border-top: 1px solid #f1f1f1;
+        }
+
+        /* Badges */
+        .badge {
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 50px;
+        }
+
+        /* Buttons */
+        .btn-lg {
+            padding: 10px 25px;
+            font-weight: 500;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            border: none;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            border: none;
+        }
+
+        .btn-outline-primary {
+            border: 1px solid #2575fc;
+            color: #2575fc;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-primary:hover {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+        }
+    </style>
+{% endblock %}
+{% block content %}
+    <div class="col-12 grid-margin">
+
+        <div class="card-body">
+            <!-- Main Admission Card -->
+            <div class="card shadow-lg mb-4">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            {% if student.profile_pic %}
+                                <div class="me-3">
+                                    <img src="{{ student.profile_pic.url }}" alt="Profile" class="rounded-circle"
+                                         style="width: 60px; height: 60px; object-fit: cover;">
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h2 class="mb-0">Admission Review</h2>
+                                <h4 class="mb-0">{{ admission.student.get_full_name|default:"No name" }}</h4>
+                            </div>
+                        </div>
+                        <span class="badge fs-6
+                            {% if admission.status == 'PENDING' %}bg-warning text-dark
+                            {% elif admission.status == 'APPROVED' %}bg-success
+                            {% elif admission.status == 'REJECTED' %}bg-danger{% endif %}">
+                            {{ admission.status }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <!-- Status Alert -->
+                    {% if admission.status == 'REJECTED' and admission.rejection_reason %}
+                        <div class="alert alert-danger mb-4" role="alert">
+                            <h5 class="alert-heading">Rejection Reason</h5>
+                            <hr>
+                            <p class="mb-0">{{ admission.rejection_reason }}</p>
+                        </div>
+                    {% endif %}
+
+                    <!-- Profile Summary Card -->
+                    <div class="card mb-4 shadow-sm">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3 text-center">
+                                    {% if student.profile_pic %}
+                                        <img src="{{ student.profile_pic.url }}" alt="Profile"
+                                             class="img-thumbnail mb-3"
+                                             style="width: 150px; height: 150px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center mb-3"
+                                             style="width: 150px; height: 150px; margin: 0 auto;">
+                                            <i class="mdi mdi-account-outline fs-1 text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    <h5>{{ student.get_full_name }}</h5>
+                                    <p class="text-muted">Applicant</p>
+                                </div>
+                                <div class="col-md-9">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <h6 class="text-muted">Basic Information</h6>
+                                                <p>
+                                                    <i class="mdi mdi-calendar me-2"> </i> {{ student.date_of_birth|date:"F j, Y" }}
+                                                    (Age: {{ student.age }})</p>
+                                                <p>
+                                                    <i class="mdi mdi-gender-male-female me-2"></i> {{ student.get_gender_display }}
+                                                </p>
+                                                <p><i class="mdi mdi-flag me-2"> </i> {{ student.nationality }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <h6 class="text-muted"> Previous Academic Information</h6>
+                                                <p><i class="mdi mdi-school me-2"> </i>
+                                                    Class: {{ admission.class_name }}</p>
+                                                <p><i class="mdi mdi-book-education-outline me-2"></i>
+                                                    School: {{ student.previous_school|default:"No previous school" }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <h6 class="text-muted">Guardian Contact Information</h6>
+                                                {% if guardian %}
+                                                    <p>
+                                                        <i class="mdi mdi-account-supervisor me-2"></i> {{ guardian.name }}
+                                                    </p>
+                                                    <p><i class="mdi mdi-phone me-2"></i> {{ guardian.phone }}</p>
+                                                {% else %}
+                                                    <p class="text-muted">No guardian info</p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6 class="text-muted">Documents</h6>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                {% if student.birth_certificate %}
+                                                    <a href="{{ student.birth_certificate.url }}"
+                                                       class="btn btn-sm btn-outline-primary" target="_blank">
+                                                        <i class="mdi mdi-file-document me-1"></i> Birth Certificate
+                                                    </a>
+                                                {% endif %}
+                                                {% if student.medical_report %}
+                                                    <a href="{{ student.medical_report.url }}"
+                                                       class="btn btn-sm btn-outline-primary" target="_blank">
+                                                        <i class="mdi mdi-file-document me-1"></i> Medical Report
+                                                    </a>
+                                                {% endif %}
+                                                {% if not student.birth_certificate and not student.medical_report %}
+                                                    <span class="text-muted">No documents uploaded</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-muted">Additional Info</h6>
+                                            <p>
+                                                <i class="mdi mdi-translate me-2"></i>
+                                                Speaks: {{ student.language_spoken|default:"Not specified" }}
+                                            </p>
+                                            <p>
+                                                <i class="mdi mdi-bus me-2"></i>
+                                                Bus Stop: {{ student.bus_stop_location|default:"Not specified" }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab Navigation -->
+                    <ul class="nav nav-tabs mb-4" id="admissionTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="details-tab" data-bs-toggle="tab"
+                                    data-bs-target="#details" type="button" role="tab">
+                                <i class="mdi mdi-account-details me-2"></i>Full Details
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="guardian-tab" data-bs-toggle="tab" data-bs-target="#guardian"
+                                    type="button" role="tab">
+                                <i class="mdi mdi-account-supervisor me-2"></i>Guardian
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="medical-tab" data-bs-toggle="tab" data-bs-target="#medical"
+                                    type="button" role="tab">
+                                <i class="mdi mdi-medical-bag me-2"></i>Medical
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="contacts-tab" data-bs-toggle="tab" data-bs-target="#contacts"
+                                    type="button" role="tab">
+                                <i class="mdi mdi-contacts me-2"></i>Emergency Contacts
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="documents-tab" data-bs-toggle="tab" data-bs-target="#documents"
+                                    type="button" role="tab">
+                                <i class="mdi mdi-file-multiple me-2"></i>Documents
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content" id="admissionTabsContent">
+                        <!-- Full Details Tab -->
+                        <div class="tab-pane fade show active" id="details" role="tabpanel">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card mb-4">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0"><i class="mdi mdi-account me-2"></i>Personal Information
+                                            </h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <table class="table table-borderless">
+                                                    <tbody>
+                                                    <!-- Name Row -->
+                                                    <tr>
+                                                        <th width="40%">First Name</th>
+                                                        <td>{{ student.first_name }}</td>
+                                                    </tr>
+                                                    {% if student.middle_name %}
+                                                        <tr>
+                                                            <th>Middle Name</th>
+                                                            <td>{{ student.middle_name }}</td>
+                                                        </tr>
+                                                    {% endif %}
+                                                    <tr>
+                                                        <th>Last Name</th>
+                                                        <td>{{ student.last_name }}</td>
+                                                    </tr>
+
+                                                    <!-- Personal Info Row -->
+                                                    <tr>
+                                                        <th>Date of Birth</th>
+                                                        <td>{{ student.date_of_birth|date:"F j, Y" }}
+                                                            (Age: {{ student.age }})
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Gender</th>
+                                                        <td>{{ student.get_gender_display }}</td>
+                                                    </tr>
+
+                                                    <!-- Background Info -->
+                                                    <tr>
+                                                        <th>Nationality</th>
+                                                        <td>{{ student.nationality }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Religion</th>
+                                                        <td>{{ student.religion|default:"Not specified" }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Language(s)</th>
+                                                        <td>{{ student.language_spoken|default:"Not specified" }}</td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card mb-4">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0"><i class="mdi mdi-school me-2"></i>Academic Information
+                                            </h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <table class="table table-borderless">
+                                                    <tbody>
+                                                    <tr>
+                                                        <th width="40%">Admission Class</th>
+                                                        <td>{{ admission.class_name }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Previous School</th>
+                                                        <td>{{ student.previous_school|default:"None" }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Language(s)</th>
+                                                        <td>{{ student.language_spoken|default:"Not specified" }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Bus Stop</th>
+                                                        <td>{{ student.bus_stop_location|default:"Not specified" }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Admission Date</th>
+                                                        <td>{{ admission.created_at|date:"F j, Y" }}</td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Guardian Tab -->
+                        <div class="tab-pane fade" id="guardian" role="tabpanel">
+                            {% if guardian %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="card mb-4">
+                                            <div class="card-header bg-light">
+                                                <h5 class="mb-0"><i class="mdi mdi-account-supervisor me-2"></i>Guardian
+                                                    Information</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="table-responsive">
+                                                    <table class="table table-borderless">
+                                                        <tbody>
+                                                        <tr>
+                                                            <th width="40%">Full Name</th>
+                                                            <td>{{ guardian.name }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Relationship</th>
+                                                            <td>{{ guardian.relationship }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Phone Number</th>
+                                                            <td>{{ guardian.phone }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Email Address</th>
+                                                            <td>{{ guardian.email|urlize }}</td>
+                                                        </tr>
+
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-header bg-light">
+                                                <h5 class="mb-0"><i class="mdi mdi-home-map-marker me-2"></i>Address
+                                                    Information</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="mb-3">
+                                                    <h6>Residential Address</h6>
+                                                    <p>{{ guardian.address|linebreaksbr }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-warning">No guardian information available</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Medical Tab -->
+                        <div class="tab-pane fade" id="medical" role="tabpanel">
+                            {% if medical_info %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="card mb-4">
+                                            <div class="card-header bg-light">
+                                                <h5 class="mb-0"><i class="mdi mdi-medical-bag me-2"></i>Medical
+                                                    Conditions</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="table-responsive">
+                                                    <table class="table table-borderless">
+                                                        <tbody>
+                                                        <tr>
+                                                            <th width="40%">Medical Conditions</th>
+                                                            <td>{{ medical_info.has_medical_condition|yesno:"Yes,No" }}</td>
+                                                        </tr>
+                                                        {% if medical_info.has_medical_condition %}
+                                                            <tr>
+                                                                <th>Condition Details</th>
+                                                                <td>{{ medical_info.condition_details }}</td>
+                                                            </tr>
+                                                        {% endif %}
+                                                        <tr>
+                                                            <th>Allergies</th>
+                                                            <td>{{ medical_info.allergies|default:"None" }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Physical Disabilities</th>
+                                                            <td>{{ medical_info.physical_disability|default:"None" }}</td>
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-header bg-light">
+                                                <h5 class="mb-0"><i class="mdi mdi-heart-pulse me-2"></i>Additional
+                                                    Health Information</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                {% if student.medical_report %}
+                                                    <div class="mb-4">
+                                                        <h6>Medical Report</h6>
+                                                        <a href="{{ student.medical_report.url }}"
+                                                           class="btn btn-sm btn-outline-primary" target="_blank">
+                                                            <i class="mdi mdi-file-document me-1"></i> View Medical
+                                                            Report
+                                                        </a>
+                                                    </div>
+                                                {% endif %}
+                                                <div>
+                                                    <h6>Blood Type</h6>
+                                                    <p>{{ medical_info.blood_type|default:"Unknown" }}</p>
+                                                </div>
+                                                <div>
+                                                    <h6>Allergies Type</h6>
+                                                    <p>{{ medical_info.allergies|default:"Unknown" }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-warning">No medical information available</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Contacts Tab -->
+                        <div class="tab-pane fade" id="contacts" role="tabpanel">
+                            <div class="row">
+                                <!-- Emergency Contact -->
+                                <div class="col-md-6">
+                                    <div class="card mb-4">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0"><i class="mdi mdi-alert-circle me-2"></i>Emergency Contact
+                                            </h5>
+                                        </div>
+                                        <div class="card-body">
+                                            {% if emergency_contact %}
+                                                <div class="table-responsive">
+                                                    <table class="table table-borderless">
+                                                        <tbody>
+                                                        <tr>
+                                                            <th width="40%">Full Name</th>
+                                                            <td>{{ emergency_contact.name }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Relationship</th>
+                                                            <td>{{ emergency_contact.relationship }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Phone Number</th>
+                                                            <td>{{ emergency_contact.phone }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Address</th>
+                                                            <td>{{ emergency_contact.address|linebreaksbr }}</td>
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            {% else %}
+                                                <p class="text-muted">No emergency contact specified</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Pickup Persons -->
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0"><i class="mdi mdi-account-check me-2"></i>Authorized Pickup
+                                                Persons</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            {% if pickup_persons %}
+                                                <div class="list-group">
+                                                    {% for person in pickup_persons %}
+                                                        <div class="list-group-item">
+                                                            <div class="d-flex justify-content-between align-items-start">
+                                                                <div>
+                                                                    <h6 class="mb-1">{{ person.name }}</h6>
+                                                                    <small class="text-muted d-block">Relationship: {{ person.relationship }}</small>
+                                                                    <small class="text-muted">Phone: {{ person.phone }}</small>
+                                                                </div>
+                                                                <span class="badge bg-primary rounded-pill">#{{ forloop.counter }}</span>
+                                                            </div>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                            {% else %}
+                                                <p class="text-muted">No authorized pickup persons</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Documents Tab -->
+                        <div class="tab-pane fade" id="documents" role="tabpanel">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card mb-4">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0"><i class="mdi mdi-file-document-multiple me-2"></i>Required
+                                                Documents</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="list-group">
+                                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <i class="mdi mdi-file-document-outline me-2"></i>
+                                                        Birth Certificate
+                                                    </div>
+                                                    {% if student.birth_certificate %}
+                                                        <a href="{{ student.birth_certificate.url }}"
+                                                           class="btn btn-sm btn-outline-primary" target="_blank">
+                                                            View
+                                                        </a>
+                                                    {% else %}
+                                                        <span class="badge bg-danger">Missing</span>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <i class="mdi mdi-file-document-outline me-2"></i>
+                                                        Medical Report
+                                                    </div>
+                                                    {% if student.medical_report %}
+                                                        <a href="{{ student.medical_report.url }}"
+                                                           class="btn btn-sm btn-outline-primary" target="_blank">
+                                                            View
+                                                        </a>
+                                                    {% else %}
+                                                        <span class="badge bg-danger">Missing</span>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <i class="mdi mdi-file-document-outline me-2"></i>
+                                                        NHIS Card
+                                                    </div>
+                                                    {% if student.nhis_card %}
+                                                        <a href="{{ student.nhis_card.url }}"
+                                                           class="btn btn-sm btn-outline-primary" target="_blank">
+                                                            View
+                                                        </a>
+                                                    {% else %}
+                                                        <span class="badge bg-warning text-dark">Optional</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0"><i class="mdi mdi-file-upload me-2"></i>Additional
+                                                Documents</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            {% if student.termly_report %}
+                                                <div class="mb-3">
+                                                    <h6>Termly Reports</h6>
+                                                    <a href="{{ student.termly_report.url }}"
+                                                       class="btn btn-sm btn-outline-primary" target="_blank">
+                                                        <i class="mdi mdi-file-document me-1"></i> View Termly Report
+                                                    </a>
+                                                </div>
+                                            {% endif %}
+                                            {% if not student.termly_report %}
+                                                <p class="text-muted">No additional documents uploaded</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Decision Buttons -->
+            {% if admission.status == 'PENDING' %}
+                <div class="card shadow-sm mt-3">
+                    <div class="card-body text-center">
+
+                        {% csrf_token %}
+                        <button type="button" id="btn-approve" name="action" value="approve"
+                                class="btn btn-success approve btn-lg px-4 py-2">
+                            <i class="mdi mdi-check-circle me-2"></i>Approve Admission
+                        </button>
+
+                        <button type="button" id="reject-btn" class="btn btn-danger btn-lg px-4 py-2">
+                            <i class="mdi mdi-close-circle me-2"></i>Reject Admission
+                        </button>
+
+
+                    </div>
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+{% endblock %}
+
+
+{% block extra_js %}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+
+        $(document).ready(function () {
+            $('#btn-approve').on('click', async function (e) {
+                e.preventDefault();
+
+                try {
+                    // Show form for examination score and class selection
+                    const {value: formValues} = await Swal.fire({
+                        title: 'Approve Admission',
+                        html:
+                            `<div class="text-start mb-3">
+                        <label for="exam-score" class="form-label">Examination Score</label>
+                        <input id="exam-score" class="form-control" type="number" min="0" max="100" placeholder="Enter score (0-100)" required>
+                    </div>
+                    <div class="text-start">
+                        <label for="admitted-class" class="form-label">Admitted Class</label>
+                        <select id="admitted-class" class="form-select" required>
+                            <option value="">-- Select Class --</option>
+                            {% for class in available_classes %}
+                            <option value="{{ class.id }}">{{ class.class_name }} Grade: {{ class.grade }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>`,
+                        focusConfirm: false,
+                        showCancelButton: true,
+                        confirmButtonText: 'Confirm Approval',
+                        cancelButtonText: 'Cancel',
+                        reverseButtons: true,
+                        preConfirm: () => {
+                            return {
+                                exam_score: document.getElementById('exam-score').value,
+                                admitted_class: document.getElementById('admitted-class').value
+                            }
+                        },
+                        validationMessage: 'Please fill all fields',
+                        didOpen: () => {
+                            // Focus first input when dialog opens
+                            document.getElementById('exam-score').focus();
+                        }
+                    });
+
+                    if (!formValues || !formValues.exam_score || !formValues.admitted_class) {
+                        await Swal.fire({
+                            icon: 'error',
+                            title: 'Invalid Input',
+                            text: 'Please provide admission requirement',
+                            confirmButtonText: 'OK'
+                        });
+                        return;
+                    }
+
+                    // Show processing indication
+                    const processingToast = Swal.fire({
+                        title: "Processing Approval",
+                        text: 'Please wait...',
+                        allowOutsideClick: false,
+                        didOpen: () => Swal.showLoading()
+                    });
+
+                    const formData = {
+                        admission_id: {{ admission.id }},
+                        student_id: {{ student.id }},
+
+                        exam_score: formValues.exam_score,
+                        admitted_class_id: formValues.admitted_class
+                    };
+
+                    const response = await $.ajax({
+                        url: "{%  url 'school:admission-approve' %}",
+                        type: 'POST',
+                        data: JSON.stringify(formData),
+                        contentType: 'application/json',
+                        headers: {
+                            "X-CSRFToken": $('input[name="csrfmiddlewaretoken"]').val()
+                        }
+                    });
+
+                    await processingToast.close();
+
+                    if (response.error) {
+                        throw new Error(response.error);
+                    }
+
+                    // Success handling
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Admission Approved',
+                        html: `
+                    <div class="text-start">
+                        <p>${response.message || 'Admission successfully approved!'}</p>
+                        <p><strong>Exam Score:</strong> ${formValues.exam_score}</p>
+                        <p><strong>Admitted Class:</strong> ${$('#admitted-class option:selected').text()}</p>
+                    </div>
+                `,
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        location.reload();
+                    });
+
+                } catch (error) {
+                    console.error('Error approving admission:', error);
+
+                    let errorMessage = 'An error occurred while approving the admission.';
+                    if (error.responseJSON && error.responseJSON.error) {
+                        errorMessage = error.responseJSON.error;
+                    } else if (error.message) {
+                        errorMessage = error.message;
+                    }
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: errorMessage,
+                        confirmButtonText: 'OK'
+                    });
+                }
+            });
+
+            $('#reject-btn').click(function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Reject Admission',
+                    input: 'textarea',
+                    inputLabel: 'Reason for Rejection',
+                    inputPlaceholder: 'Please specify the reason for rejecting this application...',
+                    inputAttributes: {
+                        'aria-label': 'Type your rejection reason here'
+                    },
+                    showCancelButton: true,
+                    confirmButtonText: 'Confirm Rejection',
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: '#d33',
+                    reverseButtons: true,
+                    inputValidator: (value) => {
+                        if (!value) {
+                            return 'You need to provide a reason for rejection!';
+                        }
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Show loading state
+                        Swal.fire({
+                            title: 'Processing Rejection',
+                            html: 'Please wait while we process your request...',
+                            allowOutsideClick: false,
+                            didOpen: () => {
+                                Swal.showLoading();
+
+                                // AJAX call to reject admission
+                                $.ajax({
+                                    url: "{% url  'school:admission-reject' %}",
+                                    type: 'POST',
+                                    data: {
+                                        'admission_id': {{ admission.id }},
+                                        'rejection_reason': result.value,
+                                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                                    },
+                                    success: function (response) {
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Admission Rejected',
+                                            text: 'The application has been successfully rejected.',
+                                            confirmButtonText: 'OK'
+                                        }).then(() => {
+                                            location.reload(); // Refresh the page
+                                        });
+                                    },
+                                    error: function (xhr) {
+                                        let errorMsg = 'An error occurred while rejecting the admission.';
+                                        if (xhr.responseJSON && xhr.responseJSON.error) {
+                                            errorMsg = xhr.responseJSON.error;
+                                        }
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'Error',
+                                            text: errorMsg,
+                                            confirmButtonText: 'OK'
+                                        });
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>s
+{% endblock %}

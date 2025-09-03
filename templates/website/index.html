@@ -1,0 +1,375 @@
+{% extends 'website/layout/base.html' %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <section class="hero py-5 text-center"
+             style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{% static 'website/img/post graduate applicationspo.jpg' %}') no-repeat center; background-size: cover; color: #ffffff; min-height: 400px;">
+        <div class="container">
+            <h1 class="display-4 text-white fw-bold mb-3">Welcome to {{ school.name }}</h1>
+            <p class="lead mb-4 text-white"> {{ school.motto }}</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'website:admission_information' %}" class="btn fw-bold"
+                   style="background-color: var(--primary-color); color: #ffffff; padding: 10px 20px;">Apply Now</a>
+
+                <a href="#programs"
+                   style="background-color: var(--primary-color)"
+                   class="btn  text-white btn-lg fw-bold px-4 py-2">
+                    <i class="fas fa-book-open me-2"></i>Explore Programs
+                </a>
+                <a href="#virtual-tour" style="background-color: var(--primary-color)"
+                   class="btn  btn-lg text-white fw-bold px-4 py-2">
+                    <i class="fas fa-vr-cardboard me-2"></i>Virtual Tour
+                </a>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- News Section -->
+    <section class="news py-5 bg-light">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold" style="color: var(--primary-color);">News & Announcements</h2>
+                <a href="#" class="btn btn-sm btn-outline-primary">View All News</a>
+            </div>
+            {#            <div class="row">#}
+            {#                {% for news_item in latest_news %}#}
+            {#                    <div class="col-lg-4 col-md-6 mb-4">#}
+            {#                        <div class="card border-0 shadow-sm h-100">#}
+            {#                            <img src="{{ news_item.featured_image.url }}" class="card-img-top"#}
+            {#                                 alt="{{ news_item.title }}" style="height: 200px; object-fit: cover;">#}
+            {#                            <div class="card-body">#}
+            {#                                <span class="badge bg-secondary mb-2">{{ news_item.category }}</span>#}
+            {#                                <h5 class="card-title fw-bold">{{ news_item.title }}</h5>#}
+            {#                                <p class="card-text text-muted">{{ news_item.summary|truncatewords:20 }}</p>#}
+            {#                            </div>#}
+            {#                            <div class="card-footer bg-transparent border-0">#}
+            {#                                <div class="d-flex justify-content-between align-items-center">#}
+            {#                                    <small class="text-muted">{{ news_item.publish_date|date:"M d, Y" }}</small>#}
+            {#                                    <a href="{{ news_item.get_absolute_url }}" class="btn btn-sm btn-primary">Read#}
+            {#                                        More</a>#}
+            {#                                </div>#}
+            {#                            </div>#}
+            {#                        </div>#}
+            {#                    </div>#}
+            {#                {% endfor %}#}
+            {#            </div>#}
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card border-0 shadow-sm">
+                        <img src="{% static 'website/img/news1.jpg' %}" class="card-img-top" alt="Admissions"
+                             style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold">Admissions Open for 2025/2026</h5>
+                            <p class="card-text">Begin your journey with us. Apply now for our diverse programs!</p>
+                            <a href="#" class="text-decoration-none fw-bold" style="color: var(--primary-color);">Read
+                                More <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card border-0 shadow-sm">
+                        <img src="{% static 'website/img/news2.jpg' %}" class="card-img-top" alt="Event"
+                             style="height: 400px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold">Annual Open Day 2025</h5>
+                            <p class="card-text">Join us on [Date] to explore our campus and meet our faculty.</p>
+                            <a href="#" class="text-decoration-none fw-bold" style="color: var(--primary-color);">Read
+                                More <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card border-0 shadow-sm">
+                        <img src="{% static 'website/img/news3.jpg' %}" class="card-img-top" alt="SMS Update"
+                             style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold">SMS Upgrade Launched</h5>
+                            <p class="card-text">New features for parents and teachers now available!</p>
+                            <a href="#" class="text-decoration-none fw-bold" style="color: var(--primary-color);">Read
+                                More <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Programs Section -->
+{#    <section id="programs" class="programs py-5">#}
+{#        <div class="container">#}
+{#            <h2 class="fw-bold mb-5 text-center" style="color: var(--primary-color);">Our Academic Programs</h2>#}
+{#            <div class="row">#}
+{#                {% for program in featured_programs %}#}
+{#                    <div class="col-md-4 mb-4">#}
+{#                        <div class="card border-0 shadow-sm h-100">#}
+{#                            <div class="card-header bg-primary text-white">#}
+{#                                <h5 class="mb-0">{{ program.name }}</h5>#}
+{#                            </div>#}
+{#                            <div class="card-body">#}
+{#                                <p>{{ program.description|truncatewords:25 }}</p>#}
+{#                                <ul class="list-unstyled">#}
+{#                                    <li><i class="fas fa-graduation-cap text-primary me-2"></i> {{ program.duration }}#}
+{#                                        Program#}
+{#                                    </li>#}
+{#                                    <li><i class="fas fa-users text-primary me-2"></i> Ages {{ program.age_range }}</li>#}
+{#                                </ul>#}
+{#                            </div>#}
+{#                            <div class="card-footer bg-transparent">#}
+{#                                <a href="{{ program.get_absolute_url }}" class="btn btn-outline-primary w-100">Program#}
+{#                                    Details</a>#}
+{#                            </div>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                {% endfor %}#}
+{#            </div>#}
+{#            <div class="text-center mt-4">#}
+{#                <a href="#" class="btn btn-primary px-4">View All Programs</a>#}
+{#            </div>#}
+{#        </div>#}
+{#    </section>#}
+     <!-- Dummy Programs Section -->
+    <section id="programs" class="programs py-5 bg-light">
+        <div class="container">
+            <h2 class="fw-bold mb-5 text-center" style="color: var(--primary-color);">Our Academic Programs</h2>
+            <div class="row">
+                <!-- Program 1: Pre-School -->
+                <div class="col-md-4 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Pre-School Program</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Our Pre-School Program introduces young learners to foundational skills through play-based learning and creative activities.</p>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-graduation-cap text-primary me-2"></i> 2-Year Program</li>
+                                <li><i class="fas fa-users text-primary me-2"></i> Ages 3-5</li>
+                            </ul>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="#" class="btn btn-outline-primary w-100">Program Details</a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Program 2: Primary Education -->
+                <div class="col-md-4 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Primary Education</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>A comprehensive curriculum focusing on literacy, numeracy, and critical thinking for a strong academic foundation.</p>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-graduation-cap text-primary me-2"></i> 6-Year Program</li>
+                                <li><i class="fas fa-users text-primary me-2"></i> Ages 6-12</li>
+                            </ul>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="#" class="btn btn-outline-primary w-100">Program Details</a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Program 3: Junior High School -->
+                <div class="col-md-4 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Junior High School</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Prepares students for secondary education with advanced subjects and extracurricular opportunities.</p>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-graduation-cap text-primary me-2"></i> 3-Year Program</li>
+                                <li><i class="fas fa-users text-primary me-2"></i> Ages 12-15</li>
+                            </ul>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="#" class="btn btn-outline-primary w-100">Program Details</a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Program 4: Secondary School -->
+                <div class="col-md-4 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Secondary School</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Offers a rigorous curriculum with electives to prepare students for higher education or careers.</p>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-graduation-cap text-primary me-2"></i> 3-Year Program</li>
+                                <li><i class="fas fa-users text-primary me-2"></i> Ages 15-18</li>
+                            </ul>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="#" class="btn btn-outline-primary w-100">Program Details</a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Program 5: Technical/Vocational Training -->
+                <div class="col-md-4 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Technical/Vocational Training</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Skill-based training in fields like IT, carpentry, and culinary arts for career readiness.</p>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-graduation-cap text-primary me-2"></i> 2-Year Program</li>
+                                <li><i class="fas fa-users text-primary me-2"></i> Ages 16-20</li>
+                            </ul>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="#" class="btn btn-outline-primary w-100">Program Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <a href="#" class="btn btn-primary px-4">View All Programs</a>
+            </div>
+        </div>
+    </section>
+    <!-- About Section -->
+
+    <!-- About Section -->
+    <section class="about py-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 mb-4">
+                    <h2 class="fw-bold mb-3" style="color: var(--primary-color);">About </h2>
+                    <p style="font-size: 1.1rem; color: #333;">
+                        Founded in {{ school.established_year }}, {{ school.name }} is committed to academic excellence
+                        and innovation. Our School Management System streamlines admissions, records, and communication,
+                        empowering students and educators.
+                    </p>
+                    <div class="row mt-3">
+                        <div class="col-6">
+                            <p><i class="fas fa-check-circle text-primary me-2"></i> Modern Facilities</p>
+                            <p><i class="fas fa-check-circle text-primary me-2"></i> Qualified Teachers</p>
+                        </div>
+                        <div class="col-6">
+                            <p><i class="fas fa-check-circle text-primary me-2"></i> Holistic Education</p>
+                            <p><i class="fas fa-check-circle text-primary me-2"></i> Safe Environment</p>
+                        </div>
+                    </div>
+                    <p style="font-size: 1.1rem; color: #333;">
+                        With [X] students and [Y] programs, we foster a vibrant community dedicated to learning and
+                        growth.
+                    </p>
+                    <a href="#" class="btn fw-bold"
+                       style="background-color: var(--primary-color); color: #ffffff; padding: 10px 20px;">Learn
+                        More</a>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <img src="{% static 'website/img/news1.jpg' %}" alt="Campus" class="img-fluid rounded shadow"
+                         style="max-height: 400px; width: 100%; object-fit: cover;">
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="ratio ratio-16x9">
+                    <iframe src="https://www.youtube.com/embed/{{ school.video_id }}" title="About {{ school.name }}"
+                            allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Virtual Tour Section -->
+    <section id="virtual-tour" class="virtual-tour py-5 bg-light">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 order-lg-2">
+                    <h2 class="fw-bold mb-3" style="color: var(--primary-color);">Virtual Campus Tour</h2>
+                    <p>Explore our state-of-the-art facilities from the comfort of your home. Take a 360° tour of our
+                        classrooms, labs, sports facilities, and more.</p>
+                    <div class="mt-4">
+                        <a href="#" class="btn btn-primary me-2"><i class="fas fa-play me-2"></i>Start Tour</a>
+                        <a href="#" class="btn btn-outline-primary"><i class="fas fa-calendar me-2"></i>Schedule
+                            Visit</a>
+                    </div>
+                </div>
+                <div class="col-lg-6 mb-4 order-lg-1">
+                    <div class="ratio ratio-16x9 rounded shadow">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d..."></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Events Section -->
+    <section class="events py-5">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold" style="color: var(--primary-color);">Upcoming Events</h2>
+                <a href="#" class="btn btn-sm btn-outline-primary">View Calendar</a>
+            </div>
+            <div class="row">
+                {% for event in upcoming_events %}
+                    <div class="col-md-4 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">{{ event.title }}</h5>
+                            </div>
+                            <div class="card-body">
+                                <p><i class="far fa-calendar-alt text-primary me-2"></i> {{ event.date|date:"F j, Y" }}
+                                </p>
+                                <p><i class="far fa-clock text-primary me-2"></i> {{ event.time|time:"g:i A" }}</p>
+                                <p><i class="fas fa-map-marker-alt text-primary me-2"></i> {{ event.location }}</p>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <a href="#" class="btn btn-outline-primary w-100">Event Details</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Links Section -->
+    <section class="quick-links py-5 bg-light">
+        <div class="container">
+            <h2 class="fw-bold mb-4 text-center" style="color: var(--primary-color);">Quick Links</h2>
+            <div class="row text-center">
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <a href="{% url 'authentication:login' %}" class="text-decoration-none">
+                        <i class="fas fa-user-graduate fa-3x mb-2" style="color: var(--primary-color);"></i>
+                        <p class="fw-bold" style="color: #333;">Admissions</p>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <a href="#" class="text-decoration-none">
+                        <i class="fas fa-book fa-3x mb-2" style="color: var(--primary-color);"></i>
+                        <p class="fw-bold" style="color: #333;">Programs</p>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <a href="#" class="text-decoration-none">
+                        <i class="fas fa-chalkboard-teacher fa-3x mb-2" style="color: var(--primary-color);"></i>
+                        <p class="fw-bold" style="color: #333;">Faculty</p>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <a href="#" class="text-decoration-none">
+                        <i class="fas fa-portal fa-3x mb-2" style="color: var(--primary-color);"></i>
+                        <p class="fw-bold" style="color: #333;">Student Portal</p>
+                    </a>
+                </div>
+               <div class="col-md-3 col-sm-6 mb-4">
+                    <a href="#" class="text-decoration-none">
+                        <i class="fas fa-contact-card fa-3x mb-2" style="color: var(--primary-color);"></i>
+                        <p class="fw-bold" style="color: #333;">Student Portal</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block extra_js %}
+{% endblock %}

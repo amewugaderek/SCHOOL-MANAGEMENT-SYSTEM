@@ -1,0 +1,231 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12 grid-margin">
+            <div class="card card-rounded">
+                <div class="card-body">
+                    <div class="d-sm-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <h4 class="card-title card-title-dash mb-2">Staff Management</h4>
+                            <p class="card-subtitle card-subtitle-dash">Total Staff: {{ staffs.count }}</p>
+                        </div>
+                        <div class="d-flex">
+                            <div class="me-3">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" placeholder="Search staff..." id="staffSearch">
+                                    <button class="btn btn-outline-secondary" type="button">
+                                        <i class="mdi mdi-magnify"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <a href="{% url 'profile:staff-add' %}" class="btn btn-primary btn-lg text-white">
+                                <i class="mdi mdi-account-plus me-1"></i> Add Staff
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th width="5%">
+                                        <div class="form-check form-check-flat mt-0">
+                                            <input type="checkbox" class="form-check-input" id="check-all">
+                                        </div>
+                                    </th>
+                                    <th width="10%">Staff ID</th>
+                                    <th width="20%">Name</th>
+                                    <th width="15%">Contact</th>
+                                    <th width="15%">Role</th>
+                                    <th width="10%">Type</th>
+                                    <th width="15%">Status</th>
+                                    <th width="10%">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for staff in staffs %}
+                                <tr>
+                                    <td>
+                                        <div class="form-check form-check-flat mt-0">
+                                            <input type="checkbox" class="form-check-input">
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">{{ staff.staff_number }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if staff.profile_pic %}
+                                            <img src="{{ staff.profile_pic.url }}" class="rounded-circle me-3" width="40" height="40" alt="profile">
+                                            {% else %}
+                                            <div class="avatar-sm me-3">
+                                                <span class="avatar-title bg-primary rounded-circle">
+                                                    {{ staff.first_name|first|upper }}{{ staff.last_name|first|upper }}
+                                                </span>
+                                            </div>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-0">{{ staff.get_full_name }}</h6>
+                                                <small class="text-muted">{{ staff.email }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <i class="mdi mdi-phone me-1 text-primary"></i> {{ staff.phone|default:"-" }}
+                                        </div>
+                                        <small>
+                                            <i class="mdi mdi-map-marker me-1 text-muted"></i> {{ staff.address|truncatechars:20|default:"-" }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if 'head' in staff.role|lower %}info{% elif 'teacher' in staff.role|lower %}success{% else %}secondary{% endif %}">
+                                            {{ staff.get_role_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if staff.user_type == 'TEACHING' %}warning{% else %}light text-dark{% endif %}">
+                                            {{ staff.get_user_type_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            
+                                            <span>
+                                                {% if staff.has_login_access %}
+                                                <span class="badge bg-success">Active</span>
+                                                {% else %}
+                                                <span class="badge bg-danger">Inactive</span>
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'profile:staff-details' staff.id %}" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="View">
+                                                <i class="mdi mdi-eye"></i>
+                                            </a>
+                                            <a href="{% url 'profile:staff-update' staff.id %}" class="btn btn-sm btn-outline-warning" data-bs-toggle="tooltip" title="Edit">
+                                                <i class="mdi mdi-pencil"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteStaffModal{{ staff.id }}" title="Delete">
+                                                <i class="mdi mdi-delete"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Delete Confirmation Modal -->
+                                <div class="modal fade" id="deleteStaffModal{{ staff.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Confirm Deletion</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Are you sure you want to delete staff member <strong>{{ staff.get_full_name }}</strong> ({{ staff.staff_number }})?</p>
+                                                <p class="text-danger">This action cannot be undone.</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <form method="post" action="{% url 'profile:staff-delete' staff.id %}">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-danger">Delete Staff</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-4">
+                                        <div class="empty-state">
+                                            <i class="mdi mdi-account-group-outline display-1 text-muted"></i>
+                                            <h4 class="mt-3">No Staff Members Found</h4>
+                                            <p class="text-muted">You haven't added any staff members yet.</p>
+                                            <a href="{% url 'profile:staff-add' %}" class="btn btn-primary mt-3">
+                                                <i class="mdi mdi-account-plus me-1"></i> Add New Staff
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if is_paginated %}
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1" aria-label="First">
+                                    <span aria-hidden="true">&laquo;&laquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Last">
+                                    <span aria-hidden="true">&raquo;&raquo;</span>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize tooltips
+    $(function () {
+        $('[data-bs-toggle="tooltip"]').tooltip();
+    });
+
+    // Search functionality
+    $('#staffSearch').on('keyup', function() {
+        const value = $(this).val().toLowerCase();
+        $('table tbody tr').filter(function() {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+        });
+    });
+
+    // Select all checkbox
+    $('#check-all').click(function() {
+        $('table tbody input[type="checkbox"]').prop('checked', this.checked);
+    });
+</script>
+{% endblock %}

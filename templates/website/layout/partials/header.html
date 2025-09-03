@@ -1,0 +1,48 @@
+{% load static %}
+<header class="bg-white shadow-sm py-3">
+    <div class="container">
+        <nav class="navbar  navbar-expand-md navbar-light">
+            <!-- Logo Section -->
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'website:home' %}">
+                <img src="{% static 'logo.png' %}" alt="HMS Logo" class="img-fluid"
+                     style="max-height: 100px;">
+                <span class="fw-bold" style="font-size: 1.2rem; color: var(--primary-color);">{{ school.name }} </span>
+            </a>
+
+            <!-- Hamburger Menu Toggle -->
+            <button class="navbar-toggler d-md-01" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidenav" aria-controls="sidenav" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+
+
+            <!-- Navigation Links (Desktop) -->
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link fw-bold" style="color: var(--primary-color)" href="{% url 'website:home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-bold" style="color: var(--primary-color)" href="{% url 'website:about' %}">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-bold" style="color: var(--primary-color)" href="{% url 'website:contact' %}">Contact</a>
+                    </li>
+                </ul>
+
+                <!-- Menu and Login Buttons -->
+                <div class="ms-3 d-flex gap-2">
+                    <button class="btn btn-outline-primary fw-bold" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidenav" aria-controls="sidenav">
+                        <i class="fas fa-bars me-1"></i>
+                    </button>
+                    <a href="{% url 'authentication:login' %}" class="btn btn-outline-primary fw-bold">Staff</a>
+                </div>
+
+
+            </div>
+        </nav>
+    </div>
+</header>
+
+
+

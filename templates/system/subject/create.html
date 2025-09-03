@@ -1,0 +1,96 @@
+{% extends 'layout/base.html' %}
+{% load crispy_forms_tags %}
+{% block content %}
+    <div class="d-flex justify-content-center align-items-center vh-100">
+        <div class="col-md-8 col-lg-5">
+            <div class="card shadow-lg">
+                <div class="card-body">
+                    <h4 class="card-title text-center">Create Subject</h4>
+                    <p class="card-description text-center">Fill in the details below</p>
+                    <form class="form-icons" method="post" action="{% url 'school:subject-create' %}">
+                        {% csrf_token %}
+
+                        <!-- Subject Name -->
+                        <div class="form-group">
+                            <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="text-danger">{{ form.name.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                         <!-- Description -->
+                         <div class="form-group mt-3">
+                            <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger">{{ form.description.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Department -->
+                        <div class="form-group mt-3">
+                            <label for="{{ form.department.id_for_label }}">{{ form.department.label }}</label>
+                            {{ form.department }}
+                            {% if form.department.errors %}
+                                <div class="text-danger">{{ form.department.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Subject Type -->
+                        <div class="form-group mt-3">
+                            <label for="{{ form.subject_type.id_for_label }}">{{ form.subject_type.label }}</label>
+                            {{ form.subject_type }}
+                            {% if form.subject_type.errors %}
+                                <div class="text-danger">{{ form.subject_type.errors }}</div>
+                            {% endif %}
+                        </div>
+                         <!-- Book Cover Type -->
+                         <div class="form-group mt-3">
+                            <label for="{{ form.book_cover.id_for_label }}">{{ form.book_cover.label }}</label>
+                            {{ form.book_cover }}
+                            {% if form.book_cover.errors %}
+                                <div class="text-danger">{{ form.book_cover.errors }}</div>
+                            {% endif %}
+                        </div>
+
+
+                        <!-- Submit Buttons -->
+                        <div class="form-row mt-4">
+                            <div class="form-group col-md-12 d-flex justify-content-end">
+                                <button type="submit" class="btn btn-outline-info ml-2" name="action" value="save">
+                                    Save
+                                </button>
+                                <button type="submit" class="btn btn-outline-primary ml-2" name="action" value="save_and_add">
+                                    Save and Add
+                                </button>
+                                <a href="{% url 'school:subject-list' %}" class="btn btn-outline-danger ml-2">
+                                    Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extr_js %}
+    <script>
+        document.getElementById('save-and-add').addEventListener('click', function (event) {
+            event.preventDefault();
+            let form = this.closest('form');
+
+            // Add hidden input for "Save and Add" action
+            let actionInput = document.createElement('input');
+            actionInput.type = 'hidden';
+            actionInput.name = 'action';
+            actionInput.value = 'save_and_add';
+            form.appendChild(actionInput);
+
+            // Submit the form
+            form.submit();
+        });
+    </script>
+{% endblock %}

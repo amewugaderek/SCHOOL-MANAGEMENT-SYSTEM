@@ -1,0 +1,35 @@
+<div class="modal fade" id="addStudentModal" tabindex="-1" role="dialog" aria-labelledby="addStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="addStudentModalLabel">
+                    <i class="mdi mdi-account-plus"></i> Add Students to Class
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="addStudentForm" method="post" action="#">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="studentSelect">Select Students</label>
+                        <select class="form-control select2" id="studentSelect" name="students" multiple="multiple" style="width: 100%;">
+                            {% for student in available_students %}
+                                <option value="{{ student.id }}">{{ student.get_full_name }} ({{ student.admission_number }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <i class="mdi mdi-close"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="mdi mdi-content-save"></i> Add Students
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

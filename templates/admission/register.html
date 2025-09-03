@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="MAVIA - Register, Reservation, Questionare, Reviews form wizard">
+    <meta name="author" content="Ansonika">
+    <title> HMS | Register </title>
+
+    <!-- Favicons--><!-- Favicons -->
+    <link rel="shortcut icon" href="{% static 'roomate_io/favicon.ico' %}" type="image/x-icon">
+
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'roomate_io/apple-touch-icon.png' %}">
+
+    <!-- Standard Favicons -->
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'roomate_io/favicon-16x16.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'roomate_io/favicon-32x32.png' %}">
+
+    <!-- Android Chrome Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="{% static 'roomate_io/android-chrome-192x192.png' %}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'roomate_io/android-chrome-512x512.png' %}">
+
+    <!-- Web Manifest -->
+    <link rel="manifest" href="{% static 'roomate_io/site.webmanifest' %}">
+
+    <!-- GOOGLE WEB FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <!-- BASE CSS -->
+
+    <link href="{% static 'register/css/bootstrap.min.css' %}" rel="stylesheet">
+    <!-- Custom Stylesheets -->
+    <link href="{% static 'register/css/style.css' %}" rel="stylesheet">
+    <link href="{% static 'register/css/responsive.css' %}" rel="stylesheet">
+    <link href="{% static 'register/css/menu.css' %}" rel="stylesheet">
+    <link href="{% static 'register/css/animate.min.css' %}" rel="stylesheet">
+    <link href="{% static 'register/css/icon_fonts/css/all_icons_min.css' %}" rel="stylesheet">
+    <link href="{% static 'register/css/skins/square/grey.css' %}" rel="stylesheet">
+
+    <!-- Your Custom CSS -->
+    <link href="{% static 'register/css/custom.css' %}" rel="stylesheet">
+
+    <!-- JavaScript -->
+    <script src="{% static 'register/js/modernizr.js' %}"></script>
+    <!-- Modernizr -->
+
+</head>
+
+<body>
+
+<div id="preloader">
+    <div data-loader="circle-side"></div>
+</div>
+<!-- /Preload -->
+
+<div id="loader_form">
+    <div data-loader="circle-side-2"></div>
+</div>
+<!-- /loader_form -->
+
+<header class="bg-white shadow-sm py-3">
+    <div class="container">
+        <nav class="navbar navbar-expand-md navbar-light">
+            <!-- Logo Section -->
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <img src="{% static 'image/logo.png' %}" alt="HMS Logo" class="img-fluid"
+                     style="max-height: 50px;">
+                <span class="ms-2 fw-bold " style="font-size: 1.2rem; color:var(--primary-color);"> | Admission</span>
+            </a>
+
+            <!-- Mobile Menu Toggle -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            {#            <!-- Navigation Links -->#}
+            {#            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">#}
+            {#                <ul class="navbar-nav ">#}
+            {#                    <li class="nav-item">#}
+            {#                        <a class="nav-link fw-bold " style="color:var(--primary-color)" href="#">Home</a>#}
+            {#                    </li>#}
+            {#                    <li class="nav-item">#}
+            {#                        <a class="nav-link fw-bold " style="color:var(--primary-color)" href="#">About</a>#}
+            {#                    </li>#}
+            {#                    <li class="nav-item">#}
+            {#                        <a class="nav-link fw-bold " style="color:var(--primary-color)" href="#">Contact</a>#}
+            {#                    </li>#}
+            {#                </ul>#}
+
+            <!-- Login Button -->
+            <div class="ms-3">
+                <a href="{% url 'authentication:login' %}"
+                   class="btn"
+                   style="border: 2px solid var(--primary-color);
+          color: var(--primary-color); 
+          background-color: transparent; 
+          padding: 8px 20px; 
+          font-weight: bold; 
+          border-radius: 5px; 
+          transition: all 0.3s ease-in-out;"
+                   onmouseover="this.style.backgroundColor='var(--primary-color)'; this.style.color='white';"
+                   onmouseout="this.style.backgroundColor='transparent'; this.style.color='var(--primary-color)';">
+                    Login
+                </a>
+
+            </div>
+
+        </nav>
+    </div>
+</header>
+
+
+<main>
+
+<div id="form_container">
+
+        <div class="row">
+            <div class="col-lg-4">
+                <div id="left_form">
+                    <figure><img src="{% static 'register/img/registration_bg.svg' %}" alt="register"></figure>
+                    <div class="copy">Already Apply? <a href="">Check Status</a></div>
+
+                </div>
+            </div>
+            <div class="col-lg-8">
+
+                <div id="wizard_container">
+                    <div id="top-wizard">
+                        <div id="progressbar"></div>
+                    </div>
+                    <!-- /top-wizard -->
+                    <form name="registrationForm" id="wrapped" method="POST">
+                        <input id="website" name="website" type="text" value="">
+                        <!-- Leave for security protection, read docs for details -->
+                        <div id="middle-wizard">
+                            <div class="step">
+                                <h3 class="main_question"><strong>1/8</strong>Please provide your child's information
+                                </h3>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_first_name">{{ form.first_name.label }}</label>
+                                            {{ form.first_name }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_last_name">{{ form.last_name.label }}</label>
+                                            {{ form.last_name }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- /row -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_middle_name">{{ form.middle_name.label }}</label>
+                                            {{ form.middle_name }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_nationality">{{ form.nationality.label }}</label>
+                                            {{ form.nationality }}
+                                            {% if form.nationality.errors %}
+                                                <div class="text-danger">{{ form.nationality.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_date_of_birth">{{ form.date_of_birth.label }}</label>
+                                            {{ form.date_of_birth }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="id_gender">{{ form.gender.label }}</label>
+                                        {{ form.gender }}
+                                    </div>
+                                </div>
+                                <!-- /row -->
+
+
+                                <!-- /row -->
+                            </div><!-- /step-->
+                            <div class="step">
+                                <h3 class="main_question"><strong>2/8</strong>Please provide additional information</h3>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_religion">{{ form.religion.label }}</label>
+                                            {{ form.religion }}
+
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="id_language_spoken">{{ form.language_spoken.label }}</label>
+                                        {{ form.language_spoken }}
+
+                                    </div>
+                                </div>
+
+
+                            </div>
+                            <div class="step">
+                                <h3 class="main_question"><strong>3/8</strong>Please provide enrollment information</h3>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_religion">{{ form.class_name.label }}</label>
+                                            {{ form.class_name }}
+
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="id_language_spoken">{{ form.termly_report.label }}</label>
+                                        {{ form.termly_report }}
+
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_bus_stop_location">{{ form.bus_stop_location.label }}</label>
+                                            {{ form.bus_stop_location }}
+
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_previous_school">{{ form.previous_school.label }}</label>
+                                            {{ form.previous_school }}
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="step">
+                                <h3 class="main_question"><strong>4/8</strong> Please provide child's Medical
+                                    information</h3>
+                                <div class="row">
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_medical_condition">{{ form.medical_condition.label }}</label>
+                                            {{ form.medical_condition }}
+
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_physical_disability">{{ form.physical_disability.label }}</label>
+                                            {{ form.physical_disability }}
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+
+                                        <div class="form-group">
+                                            <label for="id_medical_condition_details">{{ form.medical_condition_details.label }}</label>
+                                            {{ form.medical_condition_details }}
+
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+
+                                        <div class="form-group">
+                                            <label for="id_medical_report">{{ form.medical_report.label }}</label>
+                                            {{ form.medical_report }}
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+
+                                        <div class="form-group">
+                                            <label for="id_allergies">{{ form.allergies.label }}</label>
+                                            {{ form.allergies }}
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div><!-- /step-->
+                            <div class="step">
+                                <h3 class="main_question"><strong>5/8</strong> Please provide Guardian
+                                    information</h3>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_guardian_name">{{ form.guardian_name.label }}</label>
+                                            {{ form.guardian_name }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_guardian_phone">{{ form.guardian_phone.label }}</label>
+                                            {{ form.guardian_phone }}
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_guardian_relationship">{{ form.guardian_relationship.label }}</label>
+                                            {{ form.guardian_relationship }}
+
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_guardian_email">{{ form.guardian_email.label }}</label>
+                                            {{ form.guardian_email }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_guardian_occupation">{{ form.guardian_occupation.label }}</label>
+                                            {{ form.guardian_occupation }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_guardian_address">{{ form.guardian_address.label }}</label>
+                                            {{ form.guardian_address }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="step">
+                                <h3 class="main_question"><strong>6/8</strong> Please provide Emergency
+                                    information</h3>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_emergency_contact_name">{{ form.emergency_contact_name.label }}</label>
+                                            {{ form.emergency_contact_name }}
+
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+
+                                        <div class="form-group">
+                                            <label for="id_emergency_contact_phone">{{ form.emergency_contact_phone.label }}</label>
+                                            {{ form.emergency_contact_phone }}
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_emergency_relationship">{{ form.emergency_relationship.label }}</label>
+                                            {{ form.emergency_relationship }}
+
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_emergency_contact_phone">{{ form.emergency_contact_phone.label }}</label>
+                                            {{ form.emergency_contact_phone }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="id_emergency_address">{{ form.emergency_address.label }}</label>
+                                        {{ form.emergency_address }}
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <h3 class="main_question"><strong>7/8</strong> Please provide pickup person
+                                    information</h3>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_pick_up_person_1">{{ form.pick_up_person_1.label }}</label>
+                                            {{ form.pick_up_person_1 }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+
+                                        <div class="form-group">
+                                            <label for="id_pick_up_person_1_phone">{{ form.pick_up_person_1_phone.label }}</label>
+                                            {{ form.pick_up_person_1_phone }}
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_pick_up_person_1_relationship">{{ form.pick_up_person_1_relationship.label }}</label>
+                                            {{ form.pick_up_person_1_relationship }}
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_pick_up_person_2">{{ form.pick_up_person_2.label }}</label>
+                                            {{ form.pick_up_person_2 }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_pick_up_person_2_phone">{{ form.pick_up_person_2_phone.label }}</label>
+                                            {{ form.pick_up_person_2_phone }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_pick_up_person_2_relationship">{{ form.pick_up_person_2_relationship.label }}</label>
+                                            {{ form.pick_up_person_2_relationship }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="submit step">
+                                <h3 class="main_question"><strong>8/8</strong>Provide your profile Picture</h3>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_profile_photo">{{ form.profile_photo.label }}</label>
+                                            {{ form.profile_photo }}
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_birt_certificate">{{ form.birt_certificate.label }}</label>
+                                            {{ form.birt_certificate }}
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="id_nhis_card">{{ form.nhis_card.label }}</label>
+                                            {{ form.nhis_card }}
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- /step-->
+                        <!-- /middle-wizard -->
+                        <div id="bottom-wizard">
+
+                            <button type="button" name="backward" class="backward">Backward</button>
+                            <button type="button" name="forward" class="forward">Forward</button>
+                            <button type="submit" name="process" id="btn_register" class="submit">Submit</button>
+                        </div>
+                        <!-- /bottom-wizard -->
+                    </form>
+                </div>
+                <!-- /Wizard container -->
+            </div>
+        </div>
+        <!-- /Row -->
+    </div>
+        
+</main>
+
+<footer id="home" class="bg-light py-4 text-center">
+    <div class="container">
+        <p class="mb-2 " style="color:var(--primary-color)">© 2024 HMS. All rights reserved.</p>
+
+        <ul class="list-inline mb-0">
+            <li class="list-inline-item">
+                <a href="#0" class="animated_link text-decoration-none" style="color: var(--primary-color);">
+                    About Us
+                </a>
+            </li>
+            <li class="list-inline-item">
+                <a href="#" class="animated_link text-decoration-none" style="color: var(--primary-color);">
+                    Terms & Conditions
+                </a>
+            </li>
+            <li class="list-inline-item">
+                <a href="#" class="animated_link text-decoration-none" style="color: var(--primary-color);">
+                    Privacy Policy
+                </a>
+            </li>
+            <li class="list-inline-item">
+                <a href="#" class="animated_link text-decoration-none" style="color: var(--primary-color);">
+                    Contact Us
+                </a>
+            </li>
+        </ul>
+    </div>
+</footer>
+
+<!-- end footer-->
+
+<div class="cd-overlay-nav">
+    <span></span>
+</div>
+<!-- cd-overlay-nav -->
+
+<div class="cd-overlay-content">
+    <span></span>
+</div>
+<!-- cd-overlay-content -->
+
+
+<!-- SCRIPTS -->
+<!-- Jquery-->
+{% load static %}
+
+<!-- jQuery -->
+<script src="{% static 'register/js/jquery-3.7.1.min.js' %}"></script>
+
+<!-- Common script -->
+<script src="{% static 'register/js/common_scripts_min.js' %}"></script>
+
+<!-- Wizard script -->
+<script src="{% static 'register/js/registration_wizard_func.js' %}"></script>
+
+<!-- Menu script -->
+<script src="{% static 'register/js/velocity.min.js' %}"></script>
+
+<!-- Main script -->
+<script src="{% static 'register/js/main.js' %}"></script>
+
+<!-- Theme script -->
+<script src="{% static 'register/js/functions.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+        $(document).ready(function () {
+
+
+            $('#btn_register').click(function (e) {
+                e.preventDefault();
+
+                // Get form values
+                // personal information
+                let firstName = $('#id_first_name').val();
+                let lastName = $('#id_last_name').val();
+                let middle_name = $('#id_middle_name').val();
+                let nationality = $('#id_nationality').val();
+                let dateOfBirth = $('#id_date_of_birth').val();
+                let gender = $('input[name="gender"]:checked').val();
+
+                // additional information
+                let id_previous_school = $('#id_previous_school').val();
+                let religion = $('input[name="religion"]:checked').val();
+                let language_spoken = $('#id_language_spoken').val();
+                let bus_stop_location = $('#id_bus_stop_location').val();
+                let class_name = $('#id_class_name').val();
+
+                // medical information
+                let medicalCondition = $('input[name="medical_condition"]:checked').val();
+                let medicalConditionDetails = $('#id_medical_condition_details').val();
+                let physical_disability = $('input[name="physical_disability"]:checked').val();
+                let allergies = $('#id_allergies').val();
+
+                // gurdian informaton
+                let guardianName = $('#id_guardian_name').val();
+                let guardianPhone = $('#id_guardian_phone').val();
+                let guardian_relationship = $('input[name="guardian_relationship"]:checked').val();
+                let guardian_occupation = $('#id_guardian_occupation').val();
+                let guardian_email = $('#id_guardian_email').val();
+                let guardian_address = $('#id_guardian_address').val();
+
+                // emergency contact information
+                let emergencyContactName = $('#id_emergency_contact_name').val();
+                let emergencyContactPhone = $('#id_emergency_contact_phone').val();
+                let emergency_relationship = $('input[name="emergency_relationship"]:checked').val();
+                let emergencyContactAddress = $('#id_emergency_contact_address').val();
+
+                // pick up person information
+                let pick_up_person_1 = $('#id_pick_up_person_1').val();
+                let pick_up_person_1_phone = $('#id_pick_up_person_1_phone').val();
+                let pick_up_person_1_relationship = $('input[name="pick_up_person_1_relationship"]:checked').val();
+
+                let pick_up_person_2 = $('#id_pick_up_person_2').val();
+                let pick_up_person_2_phone = $('#id_pick_up_person_2_phone').val();
+                let pick_up_person_2_relationship = $('input[name="pick_up_person_2_relationship"]:checked').val();
+
+                // picture
+                let profilePhoto = $('#id_profile_photo')[0].files[0]; // Only image is excluded from JSON
+                let medical_report = $('#id_medical_report')[0].files[0]; // Only image is excluded from JSON
+                let birth_certificate = $('#id_birt_certificate')[0].files[0]; // Only image is excluded from JSON
+                let nhis_card = $('#id_nhis_card')[0].files[0]; // Only image is excluded from JSON
+                let termly_report = $('#id_termly_report')[0].files[0]; // Only image is excluded from JSON
+
+
+                // Prepare JSON data (excluding image)
+                let jsonData = JSON.stringify({
+                    // Personal Information
+                    first_name: firstName,
+                    last_name: lastName,
+                    middle_name: middle_name,
+                    nationality: nationality,
+                    date_of_birth: dateOfBirth,
+                    gender: gender,
+
+                    // additional
+                    previous_school: id_previous_school,
+                    religion: religion,
+                    language_spoken: language_spoken,
+                    bus_stop_location: bus_stop_location,
+                    class_name: class_name,
+
+                    // medical information
+                    medical_condition: medicalCondition,
+                    medical_condition_details: medicalConditionDetails,
+                    physical_disability: physical_disability,
+                    allergies: allergies,
+
+                    // guardian information
+                    guardian_name: guardianName,
+                    guardian_phone: guardianPhone,
+                    guardian_relationship: guardian_relationship,
+                    guardian_email: guardian_email,
+                    guardian_occupation: guardian_occupation,
+                    guardian_address: guardian_address,
+
+                    // emergency contact information
+                    emergency_contact_name: emergencyContactName,
+                    emergency_contact_phone: emergencyContactPhone,
+                    emergency_relationship: emergency_relationship,
+                    emergency_contact_address: emergencyContactAddress,
+
+                    // pick up person information
+                    pick_up_person_1: pick_up_person_1,
+                    pick_up_person_1_phone: pick_up_person_1_phone,
+                    pick_up_person_1_relationship: pick_up_person_1_relationship,
+
+                    pick_up_person_2: pick_up_person_2,
+                    pick_up_person_2_phone: pick_up_person_2_phone,
+                    pick_up_person_2_relationship: pick_up_person_2_relationship,
+
+                });
+
+                console.log(jsonData)
+                // Confirm before submitting
+                Swal.fire({
+                    title: 'Confirm Admission Application',
+                    text: 'Are you sure you want to Submit your Application ?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Submit',
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            title: 'Processing...', allowOutsideClick: false, didOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+
+                        // Submit JSON data first
+                        $.ajax({
+                            url: "{% url 'school:admission-apply' %}",  // Adjust this URL
+                            type: 'POST',
+                            data: jsonData,
+                            contentType: 'application/json',
+                            headers: {"X-CSRFToken": "{{ csrf_token }}"},
+                            success: function (response) {
+                                console.log(response);
+                                if (response.status === 'error') {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Application Failed',
+                                        text: response.message || 'An unknown error occurred.',
+                                    });
+                                    return; // Stop execution, do not proceed with image upload
+                                }
+
+                                let student_id = response.student_id;  // Get user ID from response
+
+                                console.info(profilePhoto)
+                                // If image exists, submit it separately
+                                if (profilePhoto) {
+                                    let filesData = new FormData();
+                                    filesData.append('profile_photo', profilePhoto);
+                                    filesData.append('birt_certificate', birth_certificate);
+                                    filesData.append('nhis_card', nhis_card);
+                                    filesData.append('termly_report', termly_report);
+                                    filesData.append('medical_report', medical_report);
+                                    filesData.append('student_id', student_id);  // Attach user ID
+
+                                    $.ajax({
+                                        url: "{% url 'school:upload_profile_pic' %}",  // Adjust this URL
+                                        type: 'POST',
+                                        data: filesData,
+                                        processData: false,
+                                        contentType: false,
+                                        headers: {"X-CSRFToken": "{{ csrf_token }}"},
+                                        success: function (imgResponse) {
+                                            Swal.fire({
+                                                icon: 'success',
+                                                title: 'Registration Complete!',
+                                                text: 'You have successfully registered!',
+                                            }).then(() => {
+                                                window.location.href = "#";
+                                            });
+                                        },
+                                        error: function (imgError) {
+                                            Swal.fire({
+                                                icon: 'error',
+                                                title: 'Image Upload Failed',
+                                                text: 'Your profile image could not be uploaded.',
+                                            });
+                                        }
+                                    });
+
+                                } else {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Registration Successful',
+                                        text: 'Registered without an image!',
+                                    }).then(() => {
+                                        window.location.href = "#";
+                                    });
+                                }
+                            },
+                            error: function (error) {
+                                console.log(error);
+                                let errorMessage = "An error occurred. Please try again!";
+                                if (error.responseJSON && error.responseJSON.message) {
+                                    errorMessage = error.responseJSON.message;
+                                }
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Registration Failed',
+                                    text: errorMessage,
+                                });
+                            }
+                        });
+                    }
+                });
+
+            });
+        });
+    </script>
+</body>
+
+</html>

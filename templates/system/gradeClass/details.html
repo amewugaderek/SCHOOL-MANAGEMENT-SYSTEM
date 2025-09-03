@@ -1,0 +1,599 @@
+{% extends 'layout/base.html' %}
+
+{% block heading %}
+    Class: {{ grade_class.class_name }}
+{% endblock %}
+
+{% block content %}
+    <section class = "content" >
+        <div class = "container-fluid" >
+            <!-- Navigation and Actions -->
+            <div class = "row mb-3" >
+                <div class = "col" >
+                    <a href = "{% url 'school:grade-class-list' %}" class = "btn btn-outline-primary" >
+                        <i class = "mdi mdi-arrow-left" ></i > Back to Classes
+                    </a >
+                    <div class = "float-right" >
+                        <button class = "btn btn-success" data-toggle = "modal" data-target = "#addStudentModal" >
+                            <i class = "mdi mdi-account-plus" ></i > Add Students
+                        </button >
+                        <button class = "btn btn-info" data-toggle = "modal" data-target = "#manageSubjectsModal" >
+                            <i class = "mdi mdi-book-plus" ></i > Manage Subjects
+                        </button >
+                        <a href = "#" class = "btn btn-warning" >
+                            <i class = "mdi mdi-pencil" ></i > Edit Class
+                        </a >
+                    </div >
+                </div >
+            </div >
+
+            <div class = "row" >
+                <!-- Class Profile Card -->
+                <div class = "col-md-4" >
+                    <div class = "card shadow mb-4" >
+                        <div class = "card-header bg-primary d-flex justify-content-between align-items-center py-3" >
+                            <h3 class = "card-title text-white mb-0" >
+                                <i class = "mdi mdi-google-classroom" ></i > {{ grade_class.class_name }}
+                            </h3 >
+                        </div >
+                        <div class = "card-body" >
+                            <div class = "text-center mb-4" >
+                                <div class = "class-icon" style = "font-size: 4rem; color: #4e73df;" >
+                                    <i class = "mdi mdi-school" ></i >
+                                </div >
+                            </div >
+
+                            <div class = "class-details" >
+                                <div class = "list-group list-group-flush" >
+                                    <div class = "list-group-item d-flex justify-content-between align-items-center" >
+                                        <span ><strong >Grade Level:</strong ></span >
+                                        <span class = "badge badge-primary" >{{ grade_class.get_grade_display }}</span >
+                                    </div >
+                                    <div class = "list-group-item d-flex justify-content-between align-items-center" >
+                                        <span ><strong >Class Teacher:</strong ></span >
+                                        <span >
+                                        {% if grade_class.class_teacher %}
+                                            {{ grade_class.class_teacher.get_full_name }}
+                                            <a href = "#" class = "ml-2 text-info change-teacher"
+                                               data-bs-toggle = "modal" data-bs-target = "#assignTeacherModal"
+                                               data-id = "{{ grade_class.id }}" >
+                                               <i class = "mdi mdi-account-switch" ></i >
+                                            </a >
+
+
+                                        {% else %}
+                                            <span class = "text-danger" >Not Assigned</span >
+                                            <a href = "#" class = "ml-2 text-success assign-teacher"
+                                               data-id = "{{ grade_class.id }}" >
+                                                <i class = "mdi mdi-account-plus" ></i >
+                                            </a >
+                                        {% endif %}
+                                    </span >
+                                    </div >
+                                    <div class = "list-group-item d-flex justify-content-between align-items-center" >
+                                        <span ><strong >Total Students:</strong ></span >
+                                        <span class = "badge badge-success" >{{ grade_class.student.count }}</span >
+                                    </div >
+                                    <div class = "list-group-item d-flex justify-content-between align-items-center" >
+                                        <span ><strong >Academic Year:</strong ></span >
+                                        <span >{{ grade_class.academic_year }}</span >
+                                    </div >
+                                </div >
+                            </div >
+                        </div >
+                    </div >
+                </div >
+
+                <!-- Subjects Section -->
+                <div class = "col-md-8" >
+                    <div class = "card shadow mb-4" >
+                        <div class = "card-header bg-primary d-flex justify-content-between align-items-center py-3" >
+                            <h3 class = "card-title text-white mb-0" >
+                                <i class = "mdi mdi-book-open-variant" ></i > Subjects
+                            </h3 >
+                            <button class = "btn btn-sm btn-light" id = "assign-subject" data-bs-toggle = "modal"
+                                    data-gradeClass-id = "{{ grade_class.id }}"
+                                    data-bs-target = "#assignSubjectModal" >
+                                <i class = "mdi mdi-plus" ></i > Assign Subject
+                            </button >
+                        </div >
+                        <div class = "card-body" >
+                            <div class = "row" >
+                                {% for subject in grade_class.subjects.all %}
+                                    <div class = "col-md-6 mb-4" >
+                                        <div class = "card border-start border-primary h-100" >
+                                            <div class = "card-body" >
+                                                <div class = "d-flex justify-content-between align-items-center mb-2" >
+                                                    <h5 class = "fw-bold text-primary mb-0" >{{ subject.subject.name }}</h5 >
+                                                    <div class = "d-flex gap-2" >
+                                                        <a href = "#" class = "text-primary assign-teacher-subject"
+                                                           data-gradeClass-id = "{{ grade_class.id }}"
+                                                           data-subject-id = "{{ subject.id }}"
+                                                           title = "Assign Teacher" >
+                                                            <i class = "mdi mdi-account-switch mdi-20px" ></i >
+                                                        </a >
+                                                        <a href = "#" class = "text-danger remove-subject"
+                                                           data-subject-id = "{{ subject.id }}"
+                                                           title = "Remove Subject" >
+                                                            <i class = "mdi mdi-trash-can-outline mdi-20px" ></i >
+                                                        </a >
+                                                    </div >
+                                                </div >
+                                                <hr >
+                                                <div class = "subject-teacher" >
+                                                    {% if subject.subject_teacher %}
+                                                        <div class = "d-flex align-items-center" >
+                                                            <img src = "{{ subject.subject_teacher.profile_pic.url|default:'/static/img/default-profile.png' }}"
+                                                                 class = "rounded-circle me-2" width = "30"
+                                                                 height = "30" >
+                                                            <span >{{ subject.subject_teacher.get_full_name|default:"No name" }}</span >
+                                                        </div >
+                                                    {% else %}
+                                                        <span class = "text-muted" >No teacher assigned</span >
+                                                    {% endif %}
+                                                </div >
+                                            </div >
+                                        </div >
+                                    </div >
+                                {% empty %}
+                                    <div class = "col-12 text-center py-4" >
+                                        <div class = "alert alert-info mb-0" >
+                                            <i class = "mdi mdi-information-outline me-2" ></i > No subjects assigned to
+                                            this class.
+                                        </div >
+                                    </div >
+                                {% endfor %}
+                            </div >
+                        </div >
+                    </div >
+                </div >
+
+
+                <!-- Students Section -->
+                <div class = "card shadow mb-4" >
+                    <div class = "card-header bg-primary d-flex justify-content-between align-items-center py-3" >
+                        <h3 class = "card-title text-white mb-0" >
+                            <i class = "mdi mdi-account-group" ></i > Students ({{ grade_class.student.count }})
+                        </h3 >
+                        <!--?                        <div>-->
+                        <!--?                            <button class="btn btn-sm btn-light" data-toggle="modal" data-target="#addStudentModal">-->
+                        <!--?                                <i class="mdi mdi-plus"></i> Add Students-->
+                        <!--?                            </button>-->
+                        <!--?                        </div>-->
+                    </div >
+                    <div class = "card-body" >
+                        <div class = "table-responsive" >
+                            <table class = "table table-hover" id = "studentsTable" >
+                                <thead class = "thead-light" >
+                                <tr >
+                                    <th >Photo</th >
+                                    <th >Name</th >
+                                    <th >Admission No.</th >
+                                    <th >Gender</th >
+                                    <th >Actions</th >
+                                </tr >
+                                </thead >
+                                <tbody >
+                                {% for student in grade_class.student.all %}
+                                    <tr >
+                                        <td >
+                                            {% if student.profile_pic %}
+                                                <img src = "{{ student.profile_pic.url }}" alt = "Profile picture"
+                                                     class = "img-circle" width = "40" height = "40"
+                                                     style = "object-fit: cover;" >
+                                            {% else %}
+                                                <div class = "profile-pic-fallback img-circle"
+                                                     style = "width:40px; height:40px; background-color: #eee; display: flex; align-items: center; justify-content: center;" >
+                                                    <span class = "text-muted" style = "font-size: 18px;" >
+                                                        {{ student.first_name|first|upper }}{{ student.last_name|first|upper }}
+                                                    </span >
+                                                </div >
+                                            {% endif %}
+                                        </td >
+                                        <td >{{ student.get_full_name }}</td >
+                                        <td >{{ student.admission_number }}</td >
+                                        <td >{{ student.get_gender_display }}</td >
+                                        <td >
+                                            <div class = "btn-group" >
+                                                <a href = "#"
+                                                   class = "btn btn-sm btn-info" title = "View" >
+                                                    <i class = "mdi mdi-eye" ></i >
+                                                </a >
+                                                <button class = "btn btn-sm btn-danger remove-student"
+                                                        data-student-id = "{{ student.id }}" title = "Remove" >
+                                                    <i class = "mdi mdi-account-remove" ></i >
+                                                </button >
+                                            </div >
+                                        </td >
+                                    </tr >
+                                {% empty %}
+                                    <tr >
+                                        <td colspan = "5" class = "text-center py-4" >
+                                            <div class = "alert alert-warning" >
+                                                <i class = "mdi mdi-alert-outline mr-2" ></i > No students enrolled in
+                                                this
+                                                class.
+                                            </div >
+                                        </td >
+                                    </tr >
+                                {% endfor %}
+                                </tbody >
+                            </table >
+                        </div >
+                    </div >
+                </div >
+            </div >
+        </div >
+    </section >
+
+    {#<!-- Modals -->#}
+    {% include 'system/gradeClass/partials/add_student_modal.html' %}
+    {% include 'system/gradeClass/partials/assign_subject_modal.html' %}
+    {% include 'system/gradeClass/partials/assign_teacher_modal.html' %}
+    {% include 'system/gradeClass/partials/assign_subject_teacher_modal.html' %}
+
+{% endblock %}
+
+{% block extra_js %}
+    <script src = "https://cdn.jsdelivr.net/npm/sweetalert2@11" ></script >
+
+    <script >
+
+        $(document).ready(function () {
+            // Open the Assign Teacher Modal when clicking the Assign Teacher icon
+            $('.assign-teacher-subject').on('click', function (e) {
+                e.preventDefault();
+
+                // Get the subject ID from the clicked element
+                let subjectId = $(this).data('subject-id');
+                console.log("Subject ID:", subjectId);
+
+                // Set the subject ID in the hidden input field of the modal
+                $('#subjectId').val(subjectId);
+
+                // Open the modal
+                $('#assignSubjectTeacherModal').modal('show');
+            });
+
+            $('.remove-subject').on('click', async function (e) {
+                e.preventDefault();
+
+                const subjectId = $(this).data('subject-id');
+                const gradeClassId = {{ grade_class.id }};
+
+                // Confirm the removal
+                const confirmation = await Swal.fire({
+                    title: 'Confirm Subject Removal',
+                    text: "Are you sure you want to remove this subject from the class?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Remove',
+                    cancelButtonText: 'Cancel',
+                    reverseButtons: true
+                });
+
+                if(!confirmation.isConfirmed) return;
+
+                // Show processing loading
+                const processingToast = Swal.fire({
+                    title: "Processing request",
+                    text: 'Please wait...',
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading()
+                });
+
+                try {
+                    const response = await $.ajax({
+                        url: "{% url 'school:grade-class-remove-subject' %}",
+                        type: 'POST',
+                        headers: {
+                            "X-CSRFToken": $('input[name="csrfmiddlewaretoken"]').val()
+                        },
+                        data: JSON.stringify({
+                            subject_id: subjectId,
+                            grade_class_id: gradeClassId
+                        }),
+                        contentType: 'application/json',
+                    });
+
+                    await processingToast.close();
+
+                    await Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: response.message,
+                        confirmButtonText: 'OK'
+                    });
+
+                    location.reload();
+
+                } catch (error) {
+                    await processingToast.close();
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: error.responseJSON?.error || 'An error occurred while removing the subject.',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            });
+
+            // Handle the form submission to assign the teacher
+            $('#assignSubjectTeacherForm').on('submit', async function (e) {
+                e.preventDefault();
+
+                const subjectId = $('#subjectId').val();
+                const teacherId = $('input[name="teacher"]:checked').val();
+
+                console.log("Subject", subjectId, "Teacher", teacherId)
+
+                // Validate inputs
+                if(!subjectId || !teacherId) {
+                    await Swal.fire({
+                        icon: 'error',
+                        title: 'Invalid Input',
+                        text: 'Please select both a subject and a teacher.',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+
+                try {
+                    // Confirmation before submission
+                    const confirmation = await Swal.fire({
+                        title: 'Confirm Teacher Assignment',
+                        text: "Are you sure you want to assign this teacher?",
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: 'Yes, Assign',
+                        cancelButtonText: 'Cancel',
+                        reverseButtons: true
+                    });
+
+                    if(!confirmation.isConfirmed) return;
+
+                    // Show processing indication
+                    const processingToast = Swal.fire({
+                        title: "Processing request",
+                        text: 'Please wait...',
+                        allowOutsideClick: false,
+                        didOpen: () => Swal.showLoading()
+                    });
+
+                    const formData = {
+                        subject_id: subjectId,
+                        teacher_id: teacherId,
+                        gradeClass_id: {{ grade_class.id }}
+                    };
+
+                    const response = await $.ajax({
+                        url: "{% url 'school:grade-class-assign-teacher' %}",
+                        type: 'POST',
+                        data: JSON.stringify(formData),
+                        contentType: 'application/json',
+                        headers: {
+                            "X-CSRFToken": $('input[name="csrfmiddlewaretoken"]').val()
+                        }
+                    });
+
+                    await processingToast.close();  // Close processing toast
+
+                    if(response.error) {
+                        throw new Error(response.error);
+                    }
+
+                    // Success handling
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Teacher Assigned Successfully',
+                        text: response.message || 'The teacher was successfully assigned to the subject.',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        $('#assignSubjectTeacherModal').modal('hide');
+                        location.reload();
+                    });
+
+                } catch (error) {
+                    console.error('Error assigning teacher:', error);
+
+                    let errorMessage = 'An error occurred while assigning the teacher.';
+
+                    if(error.responseJSON && error.responseJSON.error) {
+                        errorMessage = error.responseJSON.error;
+                    } else if(error.message) {
+                        errorMessage = error.message;
+                    }
+
+                    await Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: errorMessage,
+                        confirmButtonText: 'OK'
+                    });
+                }
+
+            });
+
+            $('#assignSubjectForm').on('submit', async function (e) {
+                e.preventDefault();
+
+                const selectedSubjects = $('input[name="subjects"]:checked')
+                        .map(function () {
+                            return this.value;
+                        }).get();
+
+                if(selectedSubjects.length === 0) {
+                    await Swal.fire({
+                        icon: 'warning',
+                        title: 'No Subjects Selected',
+                        text: 'Please select at least one subject.',
+                    });
+                    return;
+                }
+
+                const confirm = await Swal.fire({
+                    title: 'Are you sure?',
+                    text: 'You are assigning selected subjects to the class.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Assign',
+                    cancelButtonText: 'Cancel'
+                });
+
+                if(!confirm.isConfirmed) return;
+
+                try {
+                    Swal.fire({
+                        title: 'Assigning...',
+                        text: 'Please wait...',
+                        allowOutsideClick: false,
+                        didOpen: () => Swal.showLoading()
+                    });
+
+                    const response = await $.ajax({
+                        url: "{% url 'school:grade-class-assign-subject' %}",
+                        type: 'POST',
+                        data: JSON.stringify({
+                            grade_class_id: {{ grade_class.id }},
+                            subjects: selectedSubjects
+                        }),
+                        contentType: 'application/json',
+                        headers: {
+                            "X-CSRFToken": $('input[name="csrfmiddlewaretoken"]').val()
+                        }
+                    });
+
+                    Swal.close(); // Close loading alert
+
+                    // Assuming the backend returns a JSON object with a 'message' key
+                    await Swal.fire({
+                        icon: 'success',
+                        title: 'Subjects Assigned Successfully',
+                        text: response.message || 'Subjects were assigned successfully.',
+                        confirmButtonText: 'OK'
+                    });
+
+                    $('#assignSubjectModal').modal('hide');
+                    location.reload();
+
+                } catch (error) {
+                    console.error('Error assigning teacher:', error);
+
+                    let errorMessage = 'An error occurred while assigning the teacher.';
+
+                    if(error.responseJSON && error.responseJSON.error) {
+                        errorMessage = error.responseJSON.error;
+                    } else if(error.message) {
+                        errorMessage = error.message;
+                    }
+
+                    await Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: errorMessage,
+                        confirmButtonText: 'OK'
+                    });
+                }
+
+            });
+
+            $('#assignTeacherForm').on('submit', async function (e) {
+                e.preventDefault();
+
+                const teacherId = $('#teacherSelect').val();  // Your dropdown/select ID for teachers
+                const gradeClassId = {{ grade_class.id }};   // Rendered from Django
+
+                console.log('Teacher ID:', teacherId);
+
+                if(!teacherId) {
+                    await Swal.fire({
+                        icon: 'error',
+                        title: 'Invalid Input',
+                        text: 'Please select a teacher before submitting.',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+
+                try {
+                    // Ask for confirmation
+                    const confirmation = await Swal.fire({
+                        title: 'Confirm Teacher Assignment',
+                        text: "Are you sure you want to assign this teacher?",
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: 'Yes, Assign',
+                        cancelButtonText: 'Cancel',
+                        reverseButtons: true
+                    });
+
+                    if(!confirmation.isConfirmed) return;
+
+                    // Show loading indicator
+                    const processingToast = Swal.fire({
+                        title: "Processing request",
+                        text: 'Please wait...',
+                        allowOutsideClick: false,
+                        didOpen: () => Swal.showLoading()
+                    });
+
+                    const formData = {
+                        teacher_id: teacherId,
+                        grade_class_id: gradeClassId
+                    };
+
+                    const response = await $.ajax({
+                        url: "{% url 'school:grade-class-assign-class-teacher' %}",
+                        type: 'POST',
+                        data: JSON.stringify(formData),
+                        contentType: 'application/json',
+                        headers: {
+                            "X-CSRFToken": $('input[name="csrfmiddlewaretoken"]').val()
+                        }
+                    });
+
+                    await processingToast.close();
+
+                    if(response.error) {
+                        throw new Error(response.error);
+                    }
+
+                    // Success handling
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Teacher Assigned Successfully',
+                        text: response.message || 'The teacher was successfully assigned to the class.',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        $('#assignSubjectTeacherModal').modal('hide');
+                        location.reload();
+                    });
+
+                } catch (error) {
+                    console.error('Error assigning teacher:', error);
+
+                    let errorMessage = 'An error occurred while assigning the teacher.';
+
+                    if(error.responseJSON && error.responseJSON.error) {
+                        errorMessage = error.responseJSON.error;
+                    } else if(error.message) {
+                        errorMessage = error.message;
+                    }
+
+                    await Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: errorMessage,
+                        confirmButtonText: 'OK'
+                    });
+                }
+
+            });
+
+
+        });
+
+
+    </script >
+{% endblock %}
